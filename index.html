@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>撕撕樂販賣機</title>
-<meta name="claude:search" content="3D 彩券販賣機小遊戲：桌上有一台桌上型彩券機和六種拉環彩券、刮刮樂，用虛擬籌碼購買後，按住條紋窗口的一端往旁邊拉，紙會捲起翹開、齒孔劈哩啪啦撕開、整片扯下甩到桌上；刮刮樂可以刮掉銀漆。中獎越多背景音樂越快。還有虛擬股市（股價隨機跳動、中獎會帶動相關公司股價）和籤詩風格的手氣報告（上上籤到下下籤）。類似 pull-tab 拉環彩券、刮刮樂模擬器。">
+<meta name="claude:search" content="3D 彩券販賣機小遊戲：桌上有一台桌上型彩券機和六種拉環彩券、刮刮樂，用虛擬籌碼購買後，按住條紋窗口的一端往旁邊拉，紙會捲起翹開、齒孔劈哩啪啦撕開、整片扯下甩到桌上；刮刮樂可以刮掉銀漆。中獎越多背景音樂越快。還有虛擬股市（股價隨機跳動、中獎會帶動相關公司股價）和籤詩風格的手氣報告（上上籤到下下籤），以及拍販賣機讓它故障吐零錢、趁機撿錢的小遊戲。類似 pull-tab 拉環彩券、刮刮樂模擬器。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
@@ -71,6 +71,12 @@ h1{margin:0 auto 0 0;font:900 clamp(20px,2.6vw,30px)/1.05 "Noto Sans TC",sans-se
 .auto{font-weight:700;border:2px solid rgba(255,230,220,.45);background:transparent;border-radius:12px;padding:8px 12px;min-height:52px;cursor:pointer;white-space:nowrap}
 .auto[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:#fff}
 .auto:disabled{opacity:.45;cursor:default}
+.work{font-weight:900;font-size:16px;border:0;border-radius:12px;padding:8px 14px;min-height:52px;cursor:pointer;white-space:nowrap;background:linear-gradient(#ffe07a,#e8a90f);color:#3b2500;box-shadow:0 4px 0 #8a5d00}
+.work:active{transform:translateY(3px);box-shadow:0 1px 0 #8a5d00}
+.work:disabled{background:#3a3436;color:#b3a59b;box-shadow:0 4px 0 #221d1f;cursor:default;transform:none}
+.float{position:fixed;z-index:15;pointer-events:none;transform:translate(-50%,-50%);font:22px "Bowlby One",Impact,sans-serif;color:#ffd84d;-webkit-text-stroke:1.5px #6b3d00;animation:flt .9s ease-out forwards}
+.float.big{font-size:34px;color:#fff1a8}
+@keyframes flt{to{transform:translate(-50%,-160%);opacity:0}}
 .drawer{position:fixed;top:0;right:0;bottom:0;z-index:30;width:min(400px,94vw);overflow-y:auto;background:var(--paper);color:var(--dark);padding:calc(16px + env(safe-area-inset-top)) 20px 28px;box-shadow:-20px 0 40px rgba(0,0,0,.5);-webkit-user-select:text;user-select:text}
 .dhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
 .drawer h2{margin:0;font-weight:900;font-size:20px;line-height:1.3}
@@ -148,7 +154,7 @@ h1{margin:0 auto 0 0;font:900 clamp(20px,2.6vw,30px)/1.05 "Noto Sans TC",sans-se
 .toast.pop{animation:tst .3s ease-out}
 @keyframes tst{from{transform:translate(-50%,-10px);opacity:0}}
 @media (max-width:860px){.bar{grid-template-columns:minmax(0,1fr) auto}.info{grid-column:1/-1}.acts{grid-column:1/-1;justify-content:space-between}.go{flex:1}}
-@media (max-width:560px){#stockTag{display:none}h1{font-size:17px}.drawer-btn{order:2;font-size:13px}.led{padding:4px 9px}.led b{font-size:20px}.bgm{order:3;width:100%}.meter{flex:1;width:auto}.chip small{display:none}.buy{width:100%}.buy button{flex:1}.bar{grid-template-columns:minmax(0,1fr)}.tb{padding:6px 8px}}
+@media (max-width:560px){.top{gap:6px 6px}.led small{display:none}h1{font-size:16px!important}.go{min-width:0;padding:8px 10px;font-size:16px}.auto,.work{padding:8px 10px;font-size:14px}#stockTag{display:none}h1{font-size:17px}.drawer-btn{order:2;font-size:13px}.led{padding:4px 9px}.led b{font-size:20px}.bgm{order:3;width:100%}.meter{flex:1;width:auto}.chip small{display:none}.buy{width:100%}.buy button{flex:1}.bar{grid-template-columns:minmax(0,1fr)}.tb{padding:6px 8px}}
 @media (prefers-reduced-motion:reduce){.hint{animation:none}.vamos.pop{animation:none}}
 </style>
 </head>
@@ -180,6 +186,7 @@ h1{margin:0 auto 0 0;font:900 clamp(20px,2.6vw,30px)/1.05 "Noto Sans TC",sans-se
       <span class="hand">手上 <b id="handN">0</b> 張</span>
       <button id="go" class="go" type="button" title="也可以按空白鍵">全部撕開</button>
       <button id="auto" class="auto" type="button" aria-pressed="false">自動開完</button>
+      <button id="work" class="work" type="button" title="拍一下販賣機，它會故障吐零錢，趁機撿起來">拍販賣機</button>
     </div>
   </div>
 </footer>
@@ -345,6 +352,9 @@ const sfx={
   lose(){if(!ok())return;const t=A.ctx.currentTime;tone(t,'triangle',220,.14,.12,A.fx);tone(t+.11,'triangle',165,.14,.22,A.fx)},
   win(r){if(!ok())return;const t=A.ctx.currentTime,n=r>=10?[523.25,659.25,783.99,1046.5,1318.5,1567.98,2093]:r>=3?[659.25,783.99,1046.5,1318.5]:[880,1318.5];
     n.forEach((f,i)=>{tone(t+i*.065,'square',f,.09,.2,A.fx,5000);tone(t+i*.065,'sine',f*2,.06,.26,A.fx)})},
+  clink(a){if(!ok())return;const t=A.ctx.currentTime,f=2600+Math.random()*1800;tone(t,'sine',f,.1*a+.04,.09,A.fx);tone(t,'sine',f*1.5,.04*a+.02,.06,A.fx)},
+  coin(v){if(!ok())return;const t=A.ctx.currentTime,n=v>=5?[1046.5,1318.5,1568,2093]:v>=1?[1568,2093]:[1318.5];n.forEach((f,i)=>{tone(t+i*.05,'square',f,.07,.12,A.fx,6000);tone(t+i*.05,'sine',f*2,.05,.18,A.fx)})},
+  smack(){if(!ok())return;this.thud(true);const t=A.ctx.currentTime;tone(t,'square',150,.25,.12,A.fx,900);noiseHit(t,'bandpass',900,1.2,.6,.18,A.fx);tone(t+.02,'triangle',420,.15,.3,A.fx)},
   scratch(v){if(!ok())return;const c=A.ctx;A.scr.gain.setTargetAtTime(v,c.currentTime,.02);clearTimeout(A.st);A.st=setTimeout(()=>A.scr.gain.setTargetAtTime(0,c.currentTime,.05),70)}
 };
 function haptic(ms){try{if(navigator.vibrate)navigator.vibrate(ms)}catch(e){}}
@@ -463,7 +473,7 @@ function initScene(){
   MAT.boxGeo=new THREE.BoxGeometry(KW,KH,KD);
   buildMachine();
   stackGrp=new THREE.Group();stackGrp.position.set(LAY.stack[0],LAY.stack[1],LAY.stack[2]);stackGrp.rotation.y=LAY.stack[3];scene.add(stackGrp);
-  buildParticles();buildConfetti();scene.updateMatrixWorld(true);
+  buildParticles();buildConfetti();buildCoins();scene.updateMatrixWorld(true);
 }
 function backMat(t){return cache['b'+t.id]||(cache['b'+t.id]=new THREE.MeshStandardMaterial({map:ctex(backCanvas(t)),roughness:.82}))}
 function flapMat(t,w,h){return cache['f'+t.id]||(cache['f'+t.id]=new THREE.MeshStandardMaterial({map:ctex(flapCanvas(t,w,h)),roughness:.72}))}
@@ -473,7 +483,7 @@ function buildMachine(){
   const metal=new THREE.MeshStandardMaterial({color:col('#2c2f36'),metalness:.5,roughness:.42}),brass=new THREE.MeshStandardMaterial({color:col('#c9a25a'),metalness:.85,roughness:.3}),dark=new THREE.MeshStandardMaterial({color:col('#0e0f12'),roughness:.55});
   const box=(w,h,d,m,x,y,z)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);b.castShadow=true;b.receiveShadow=true;machine.add(b);return b};
   const MW=1.5,MH=1.72,MD=.75,FZ=MD/2;
-  box(MW,MH,MD,metal,0,MH/2,0);
+  mBody=box(MW,MH,MD,metal,0,MH/2,0);mBody.userData.smack=true;
   box(MW+.05,.05,.07,brass,0,MH,FZ);box(MW+.05,.05,.07,brass,0,.03,FZ);box(.05,MH,.07,brass,-MW/2,MH/2,FZ);box(.05,MH,.07,brass,MW/2,MH/2,FZ);
   box(MW-.14,.56,.02,dark,0,1.16,FZ+.01);
   const signCv=textCanvas(1024,192,(g,w,h)=>{g.fillStyle='#16070c';g.fillRect(0,0,w,h);g.textAlign='center';g.textBaseline='middle';g.font=`900 118px ${FONT}`;g.shadowColor='#ff2f86';g.shadowBlur=30;g.fillStyle='#ff6aa8';g.fillText('撕撕樂',w/2,h/2+4);g.shadowBlur=0;g.fillStyle='#ffe3ef';g.fillText('撕撕樂',w/2,h/2+4)});
@@ -498,7 +508,9 @@ function buildMachine(){
   const pink=new THREE.PointLight(col('#ff2f86'),.9,2.4);pink.position.set(0,.8,FZ+.5);machine.add(pink);
   machine.position.set(LAY.machine[0],LAY.machine[1],LAY.machine[2]);machine.rotation.y=LAY.machine[3];machine.scale.setScalar(LAY.machine[4]);scene.add(machine);
 }
-function drawLed(){const g=ledCv.getContext('2d'),w=512,h=128;g.fillStyle='#14080b';g.fillRect(0,0,w,h);g.fillStyle='#c98aa3';g.font=`700 34px ${FONT}`;g.textBaseline='middle';g.textAlign='left';g.fillText('餘額',22,h/2+2);g.textAlign='right';g.font=`72px ${BOW}`;g.shadowColor='#ff2f86';g.shadowBlur=18;g.fillStyle='#ff2f86';g.fillText(fmt(S.credits),w-20,h/2+6);g.shadowBlur=0;ledTex.needsUpdate=true}
+function drawLed(){const g=ledCv.getContext('2d'),w=512,h=128;g.fillStyle='#14080b';g.fillRect(0,0,w,h);
+  if(work&&!work.ending){if(work.led){g.fillStyle='#ff3b3b';g.font=`900 54px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.shadowColor='#ff3b3b';g.shadowBlur=16;g.fillText('故障吐錢中',w/2,h/2+2);g.shadowBlur=0}ledTex.needsUpdate=true;return}
+  g.fillStyle='#c98aa3';g.font=`700 34px ${FONT}`;g.textBaseline='middle';g.textAlign='left';g.fillText('餘額',22,h/2+2);g.textAlign='right';g.font=`72px ${BOW}`;g.shadowColor='#ff2f86';g.shadowBlur=18;g.fillStyle='#ff2f86';g.fillText(fmt(S.credits),w-20,h/2+6);g.shadowBlur=0;ledTex.needsUpdate=true}
 
 /* ---------- particles ---------- */
 const PN=3000,pPos=new Float32Array(PN*3),pCol=new Float32Array(PN*3),pVel=new Float32Array(PN*3),pSt=new Uint8Array(PN);let pHead=0,pDirty=true;
@@ -550,7 +562,7 @@ function updDebris(dt){const dr=Math.max(0,1-1.7*dt);
 
 const gTmp=new V3();
 function groundY(p){let y=0;const hit=(obj,top)=>{gTmp.copy(p);obj.worldToLocal(gTmp);if(Math.abs(gTmp.x)<KW/2&&Math.abs(gTmp.y)<KH/2)y=Math.max(y,top)};
-  pile.forEach(o=>hit(o.grp,o.grp.position.y+KD/2));stackGrp.children.forEach(m=>hit(m,m.position.y+KD/2));return y}
+  pile.forEach(o=>hit(o.grp,o.grp.position.y+KD/2));if(cur&&cur.aside)hit(cur.grp,cur.grp.position.y+KD/2);stackGrp.children.forEach(m=>hit(m,m.position.y+KD/2));return y}
 /* ================= ticket objects ================= */
 let cur=null,inFlight=0,pendingNext=false;const pile=[];
 const SEAL=.028;
@@ -645,7 +657,7 @@ function settle(){
   if(auto){clearTimeout(autoT);autoT=setTimeout(autoTick,(k.prize?(r>=10?1800:950):480)/Math.sqrt(S.tempo))}
 }
 function next(){
-  if(cur&&!cur.k.done)return;if(!S.stack.length)return;
+  if(work)return;if(cur&&!cur.k.done)return;if(!S.stack.length)return;
   if(inFlight>=S.stack.length){pendingNext=true;return}
   if(cur){toPile(cur);cur=null}
   const visN=S.stack.length-inFlight,pose=stackTopPose(Math.min(visN,16)-1);
@@ -655,6 +667,7 @@ function next(){
   sfx.slide();renderAll();save();
 }
 function buy(n,id){
+  if(work)return false;
   const t=T[id||S.sel],cost=t.price*n;if(S.credits<cost)return false;
   S.credits=r2(S.credits-cost);pushBal();sfx.buy();
   const need=!cur||cur.k.done,base=S.stack.length-inFlight;
@@ -670,7 +683,7 @@ function refill(){S.credits=r2(S.credits+50);S.stats.refill++;pushBal();sfx.buy(
 function revealAll(){const o=cur;if(!o||o.k.done||!o.inHand)return;
   if(o.t.mech==='pull'){o.flaps.filter(f=>!f.auto&&f.state!=='gone').forEach((f,j)=>setTimeout(()=>{if(cur===o)f.tap(f.i%2?-1:1)},j*150/Math.sqrt(S.tempo)))}
   else autoScratch(o)}
-function primary(){if(cur&&!cur.k.done)revealAll();else if(S.stack.length)next();else if(S.credits>=T[S.sel].price)buy(1);else if(S.credits<MINP)refill()}
+function primary(){if(work)return;if(cur&&!cur.k.done)revealAll();else if(S.stack.length)next();else if(S.credits>=T[S.sel].price)buy(1);else if(S.credits<MINP)refill()}
 function autoTick(){clearTimeout(autoT);if(!auto)return;
   if(cur&&!cur.k.done){if(cur.inHand)revealAll();autoT=setTimeout(autoTick,cur.inHand?2600:200)}
   else if(S.stack.length){next();autoT=setTimeout(autoTick,520/Math.sqrt(S.tempo)+80)}
@@ -692,17 +705,67 @@ function autoScratch(o){if(o.k.scr||o.autoS)return;o.autoS=true;const pts=[];con
   tween(.6/Math.sqrt(S.tempo),e=>{const tgt=e*(pts.length-1);for(let s=last;s<=tgt;s+=.25){const i=Math.min(pts.length-2,s|0),f=s-i,a=pts[i],b=pts[i+1];const uv={x:a.x+(b.x-a.x)*f,y:1-(a.y+(b.y-a.y)*f)};
     const lp=new V3((uv.x-.5)*o.L.scr[2]*U,(uv.y-.5)*o.L.scr[3]*U,0);o.coat.localToWorld(lp);if(o.k.scr)return;scratchUV(o,uv,Math.random()<.5?lp:null)}last=tgt},()=>{o.autoS=false;revealScratch(o)},e=>e)}
 
+/* ================= 拍販賣機撿零錢 ================= */
+const WORK_CD=60000,WORK_SPAWN=11,WORK_GRACE=3.5,WORK_N=26;
+const COIN={},coins=[];let work=null,camMix=0,mBody=null,coinSpread=1.6;
+const camHand={pos:new V3(),look:new V3()},camWork={pos:new V3(),look:new V3()},cLook=new V3();
+const ASIDE={pos:new V3(.12,KD/2+.0015,.78),quat:new QT().setFromAxisAngle(new V3(0,1,0),.22).multiply(new QT().setFromAxisAngle(new V3(1,0,0),-Math.PI/2))};
+function buildCoins(){[[.25,.042,'#d9dde3','#7d838c','25¢'],[1,.05,'#f0c24a','#8a5d00','$1'],[5,.064,'#ffd84d','#a06800','$5']].forEach(([v,r,c,d,txt])=>{
+  const tex=ctex(textCanvas(128,128,(g,w,h)=>{const gr=g.createRadialGradient(46,42,6,64,64,64);gr.addColorStop(0,'#fff');gr.addColorStop(.3,c);gr.addColorStop(1,d);g.fillStyle=gr;g.fillRect(0,0,w,h);g.strokeStyle=d;g.lineWidth=6;g.beginPath();g.arc(64,64,52,0,6.3);g.stroke();g.fillStyle=d;g.textAlign='center';g.textBaseline='middle';g.font=`${txt.length>2?38:50}px ${BOW}`;g.fillText(txt,64,68)}));
+  const side=new THREE.MeshStandardMaterial({color:col(c),metalness:.85,roughness:.32}),face=new THREE.MeshStandardMaterial({map:tex,metalness:.55,roughness:.38});
+  COIN[v]={geo:new THREE.CylinderGeometry(r,r,r*.16,28),mat:[side,face,face],r}})}
+function workLeft(){return Math.max(0,WORK_CD-(Date.now()-(S.workAt||0)))}
+function canWork(){return !!S&&!work&&workLeft()===0&&!inFlight&&(!cur||(cur.inHand&&!cur.autoS&&!cur.flaps.some(f=>f.auto)))}
+function startWork(){if(!canWork())return;auto=false;clearTimeout(autoT);S.workAt=Date.now();save();
+  work={t:0,spawned:0,got:0,n:0,ending:false,led:-1,txt:''};
+  if(cur){cur.inHand=false;cur.aside=true;tweenPose(cur.grp,ASIDE,.45,.15)}
+  tween(.8,e=>{camMix=e},null,e=>e);
+  sfx.smack();shake(.03);wobble(1);haptic(25);renderDock();renderWorkBtn()}
+function wobble(a){tween(.5,e=>{machine.rotation.z=.035*a*Math.sin(e*Math.PI*7)*(1-e)},()=>{machine.rotation.z=0},e=>e)}
+function spawnCoin(){const r=Math.random(),v=r<.06?5:r<.32?1:.25,C=COIN[v],m=new THREE.Mesh(C.geo,C.mat);m.castShadow=true;
+  const fwd=new V3(0,0,1).applyQuaternion(machine.quaternion).setY(0).normalize(),side=new V3(-fwd.z,0,fwd.x),p=new V3(0,.24,.43);machine.localToWorld(p);
+  p.addScaledVector(side,(Math.random()-.5)*.22);m.position.copy(p);m.rotation.set(Math.random()*6,Math.random()*6,Math.random()*6);scene.add(m);
+  const vel=fwd.clone().multiplyScalar(.9+Math.random()*1.5).addScaledVector(side,(Math.random()-.5)*coinSpread);vel.y=.4+Math.random()*.9;
+  coins.push({m,v,r:C.r,vel,w:new V3((Math.random()-.5)*22,0,(Math.random()-.5)*22),st:1,b:0});sfx.clink(.5)}
+function updCoins(dt){
+  coins.forEach(c=>{if(c.st!==1)return;const p=c.m.position;c.vel.y-=6.5*dt;p.addScaledVector(c.vel,dt);c.m.rotateX(c.w.x*dt);c.m.rotateZ(c.w.z*dt);
+    const gy=groundY(p)+c.r*.08;if(p.y<=gy&&c.vel.y<0){p.y=gy;
+      if(c.vel.y<-.7&&c.b<3){c.b++;c.vel.y*=-.33;c.vel.x*=.6;c.vel.z*=.6;c.w.multiplyScalar(.6);sfx.clink(Math.min(1,-c.vel.y))}
+      else{c.st=2;tweenPose(c.m,{pos:new V3(p.x+c.vel.x*.06,gy,p.z+c.vel.z*.06),quat:new QT().setFromAxisAngle(new V3(0,1,0),Math.random()*6.28)},.18,0)}}});
+  if(!work)return;work.t+=dt;const end=.5+WORK_SPAWN+WORK_GRACE;
+  if(work.t>.5&&work.spawned<WORK_N&&!work.ending){const tgt=Math.min(WORK_N,Math.floor(WORK_N*Math.pow((work.t-.5)/WORK_SPAWN,.85))+1);let burst=0;while(work.spawned<tgt){spawnCoin();work.spawned++;burst++}if(burst&&Math.random()<.25){wobble(.5);shake(.008)}}
+  const led=Math.floor(work.t*3)%2;if(led!==work.led&&!work.ending){work.led=led;drawLed()}
+  const txt=`撿零錢！還剩 ${Math.max(0,Math.ceil(end-work.t))} 秒，已撿 ${fmt(r2(work.got))}`;
+  if(txt!==work.txt&&!work.ending){work.txt=txt;const h=$('#hint');h.textContent=txt;h.hidden=false;h.style.bottom=(innerHeight-$('.dock').getBoundingClientRect().top+12)+'px'}
+  if(work.t>end&&!work.ending)endWork()}
+function collect(c,sx,sy){c.st=3;const v=c.v;work.got+=v;work.n++;S.credits=r2(S.credits+v);S.stats.work=r2((S.stats.work||0)+v);sfx.coin(v);haptic(8);floatText(sx,sy,'+'+fmt(v),v);
+  const p0=c.m.position.clone();tween(.32,e=>{c.m.position.set(p0.x,p0.y+.35*e,p0.z);c.m.scale.setScalar(1-e*.9);c.m.rotation.y+=.4},()=>{scene.remove(c.m);const i=coins.indexOf(c);if(i>=0)coins.splice(i,1)});renderHud()}
+function pickCoins(e){if(!work||work.ending)return;const rc=renderer.domElement.getBoundingClientRect(),rad=e.pointerType==='touch'?52:40;
+  coins.slice().forEach(c=>{if(c.st>2)return;tmpV.copy(c.m.position).project(camera);const sx=(tmpV.x+1)/2*rc.width+rc.left,sy=(1-tmpV.y)/2*rc.height+rc.top;if(Math.hypot(sx-e.clientX,sy-e.clientY)<rad)collect(c,sx,sy)})}
+function floatText(x,y,txt,v){const el=document.createElement('div');el.className='float'+(v>=5?' big':'');el.textContent=txt;el.style.left=x+'px';el.style.top=y+'px';document.body.appendChild(el);setTimeout(()=>el.remove(),900)}
+function endWork(){const w=work;w.ending=true;$('#hint').hidden=true;
+  coins.slice().forEach(c=>{if(c.st>2)return;c.st=4;const s0=c.m.scale.x;tween(.35,e=>c.m.scale.setScalar(s0*(1-e)),()=>{scene.remove(c.m);const i=coins.indexOf(c);if(i>=0)coins.splice(i,1)})});
+  toastMsg(w.n?`拍販賣機撿到 <b class="rise">${fmt(r2(w.got))}</b>（${w.n} 枚）`:'一枚都沒撿到，下次手要快');
+  pushBal();renderAll();save();
+  tween(.8,e=>{camMix=1-e},()=>{if(work===w)work=null;drawLed();if(cur&&cur.aside){cur.aside=false;const o=cur;tweenPose(o.grp,HAND,.4,.15,()=>{o.inHand=true;showHint()})}renderDock();renderWorkBtn();save()},e=>e)}
+function renderWorkBtn(){const b=$('#work');if(!b||!S)return;const l=workLeft();
+  if(work){b.textContent='撿零錢中…';b.disabled=true}else if(l>0){b.textContent=`冷卻 ${Math.ceil(l/1000)} 秒`;b.disabled=true}else{b.textContent='拍販賣機';b.disabled=!canWork()}}
+function applyCam(){const e=camMix*camMix*(3-2*camMix);camera.position.lerpVectors(camHand.pos,camWork.pos,e);cLook.lerpVectors(camHand.look,camWork.look,e);camera.lookAt(cLook)}
+
 /* ================= input ================= */
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();let drag=null;
 function setRay(e){const r=renderer.domElement.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,camera)}
-function targets(){const a=[];if(cur&&cur.inHand&&!cur.k.done){cur.flaps.forEach(f=>{if(f.state!=='gone'&&!f.auto)a.push(f.front)});if(cur.coat&&!cur.k.scr&&!cur.autoS)a.push(cur.coat)}return a.concat(mButtons,mFaces)}
+function targets(){const a=[];if(cur&&cur.inHand&&!cur.k.done){cur.flaps.forEach(f=>{if(f.state!=='gone'&&!f.auto)a.push(f.front)});if(cur.coat&&!cur.k.scr&&!cur.autoS)a.push(cur.coat)}return a.concat(mButtons,mFaces,canWork()?[mBody]:[])}
 function planeLocal(){const n=ticketNormal(),pl=new THREE.Plane().setFromNormalAndCoplanarPoint(n,cur.grp.position),out=new V3();if(!ray.ray.intersectPlane(pl,out))return null;return cur.grp.worldToLocal(out)}
-function onDown(e){audioInit();setRay(e);const h=ray.intersectObjects(targets(),false)[0];if(!h)return;const ob=h.object;e.preventDefault();
+function onDown(e){audioInit();if(work){e.preventDefault();renderer.domElement.setPointerCapture(e.pointerId);drag={kind:'coin'};pickCoins(e);return}
+  setRay(e);const h=ray.intersectObjects(targets(),false)[0];if(!h)return;const ob=h.object;e.preventDefault();
   if(ob.userData.flap){const f=ob.userData.flap,p=planeLocal();if(!p)return;const [rx,,rw]=f.r;f.grab(p.x<(rx+rw/2-310)*U?1:-1);renderer.domElement.setPointerCapture(e.pointerId);drag={kind:'flap',f,start:p,hist:[{t:performance.now(),x:p.x,y:p.y}],moved:false}}
   else if(ob.userData.coat){renderer.domElement.setPointerCapture(e.pointerId);cur.lastUV=null;drag={kind:'scr'};scratchUV(cur,h.uv,h.point);if(!S.tutS){S.tutS=true;showHint()}}
   else if(ob.userData.buy){pressBtn(ob);S.sel=ob.userData.type;buy(1)}
-  else if(ob.userData.type){S.sel=ob.userData.type;sfx.tick();renderAll();save()}}
-function onMove(e){setRay(e);
+  else if(ob.userData.type){S.sel=ob.userData.type;sfx.tick();renderAll();save()}
+  else if(ob.userData.smack)startWork()}
+function onMove(e){if(work){renderer.domElement.style.cursor='pointer';if(drag&&drag.kind==='coin')pickCoins(e);return}
+  setRay(e);
   if(!drag){const h=ray.intersectObjects(targets(),false)[0];renderer.domElement.style.cursor=!h?'default':h.object.userData.flap?'grab':h.object.userData.coat?'crosshair':'pointer';return}
   if(drag.kind==='flap'){const p=planeLocal();if(!p)return;const dy=p.y-drag.start.y,dx=p.x-drag.start.x,dr=drag.f.dir;if(Math.hypot(dx,dy)>.008)drag.moved=true;drag.f.drive(dx*dr,-dy*dr);drag.hist.push({t:performance.now(),x:p.x,y:p.y});if(drag.hist.length>6)drag.hist.shift();renderer.domElement.style.cursor='grabbing'}
   else if(drag.kind==='scr'&&cur&&cur.coat&&!cur.k.scr){const h=ray.intersectObject(cur.coat,false)[0];if(h)scratchUV(cur,h.uv,h.point);else cur.lastUV=null}}
@@ -738,7 +801,8 @@ function mktTick(){if(!S)return;const M=S.mkt,f=.7+.3*S.tempo;
 function news(id,pct,txt,always){const M=S.mkt;setPx(id,M.px[id]*(1+pct));const h=M.hist[id];h[h.length-1]=M.px[id];
   M.news.unshift({id,pct:r2(pct*100),txt});if(M.news.length>6)M.news.length=6;
   if(always||(M.hold[id]&&M.hold[id].q))toast(txt,pct)}
-function toast(txt,pct){const el=$('#toast');el.innerHTML=`${txt} <b class="${pct>=0?'rise':'fall'}">${pct>=0?'▲':'▼'}${Math.abs(pct*100).toFixed(1)}%</b>`;
+function toast(txt,pct){toastMsg(`${txt} <b class="${pct>=0?'rise':'fall'}">${pct>=0?'▲':'▼'}${Math.abs(pct*100).toFixed(1)}%</b>`)}
+function toastMsg(html){const el=$('#toast');el.innerHTML=html;
   el.style.top=($('.top').getBoundingClientRect().bottom+8)+'px';el.hidden=false;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');clearTimeout(A.tt);A.tt=setTimeout(()=>{el.hidden=true},3600)}
 function ticketMarket(t,prize){const r=prize/t.price;
   setPx('SSL',S.mkt.px.SSL*(prize?1-Math.min(.06,.004*r):1.003));
@@ -816,6 +880,8 @@ function renderDock(){
   else{b.textContent='籌碼不夠，換便宜的';b.disabled=true}
   $('#handN').textContent=S.stack.length;
   const a=$('#auto');a.setAttribute('aria-pressed',String(auto));a.textContent=auto?'自動中…':'自動開完';a.disabled=!auto&&!(S.stack.length||(k&&!k.done));
+  if(work){$('#buy').querySelectorAll('button').forEach(x=>{x.disabled=true});b.disabled=true;a.disabled=true}
+  renderWorkBtn();
   if(selFrame){const i=TYPES.findIndex(x=>x.id===S.sel);selFrame.position.x=mFaces[i].position.x}
 }
 function renderDrawer(){if($('#drawer').hidden)return;
@@ -825,7 +891,7 @@ function renderDrawer(){if($('#drawer').hidden)return;
 function renderPay(){const t=T[S.sel],s=S.stats,net=s.won-s.spent;
   $('#payTitle').textContent=t.name+'的獎金表';const pay=$('#pay');pay.style.setProperty('--c1',t.c1);
   pay.innerHTML=`<p class="rule">${t.rule}</p><table><thead><tr><th>${t.mech==='pull'?'圖案':'獎項'}</th><th>獎金</th><th>機率</th></tr></thead><tbody>${t.table.map(([v,p],i)=>`<tr><td>${t.mech==='pull'?icon(t.syms[i]).repeat(3):RANK[i]}</td><td>${fmt(v)}</td><td>1/${odds(1/p)}</td></tr>`).join('')}</tbody></table><p class="odds">平均每 ${odds(1/t.hit)} 張中 1 張；長期來看，每花 $100 大約拿回 $${Math.round(t.rtp*100)}。</p>`;
-  const L=[['開了',s.n+' 張'],['中獎',s.wins+' 次'+(s.n?`（${Math.round(s.wins/s.n*100)}%）`:'')],['花在開過的彩券',fmt(s.spent)],['贏回',fmt(s.won)],['淨額',(net>=0?'+':'−')+fmt(Math.abs(net))],['最大一筆',s.best?fmt(s.best):'還沒有'],['實際回本率',s.spent?Math.round(s.won/s.spent*100)+'%':'—'],['領過籌碼',s.refill+' 次']];
+  const L=[['開了',s.n+' 張'],['中獎',s.wins+' 次'+(s.n?`（${Math.round(s.wins/s.n*100)}%）`:'')],['花在開過的彩券',fmt(s.spent)],['贏回',fmt(s.won)],['淨額',(net>=0?'+':'−')+fmt(Math.abs(net))],['最大一筆',s.best?fmt(s.best):'還沒有'],['實際回本率',s.spent?Math.round(s.won/s.spent*100)+'%':'—'],['領過籌碼',s.refill+' 次'],['拍販賣機撿到',fmt(s.work||0)]];
   $('#lines').innerHTML=L.map(([a,b],i)=>`<div class="ln${i===4&&s.n?(net>=0?' up':' dn'):''}"><span>${a}</span><b>${b}</b></div>`).join('');
   $('#hist').innerHTML=S.hist.length?S.hist.slice(0,48).map(h=>`<i class="stub${h.p?' w':''}" style="--c1:${T[h.t].c1}" title="${T[h.t].name}">${h.p?fmt(h.p):'—'}</i>`).join(''):'<p class="none">開完的彩券會排在這裡，最新的在最前面。</p>';
   drawSpark()}
@@ -843,20 +909,24 @@ function showHint(){const h=$('#hint');const o=cur;let txt='';
 function fit(){if(!renderer)return;const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;
   const topH=$('.top').getBoundingClientRect().bottom,dockH=h-$('.dock').getBoundingClientRect().top,avail=Math.max(160,h-topH-dockH-12),th=Math.tan(camera.fov*Math.PI/360);
   const dist=Math.max(KH*1.1/(2*th*(avail/h)),KW*1.22/(2*th*camera.aspect));
-  camBase.copy(HAND.pos).addScaledVector(CAMDIR,dist);camera.position.copy(camBase);camera.lookAt(HAND.pos);
-  camera.setViewOffset(w,h,0,h/2-(topH+6+avail/2),w,h);camera.updateProjectionMatrix();showHint()}
+  camHand.look.copy(HAND.pos);camHand.pos.copy(HAND.pos).addScaledVector(CAMDIR,dist);
+  const fwd=new V3(0,0,1).applyQuaternion(machine.quaternion).setY(0).normalize(),sl=new V3(0,.24,.43);machine.localToWorld(sl);
+  camWork.look.copy(sl).addScaledVector(fwd,.45);camWork.look.y=.4;
+  camWork.pos.copy(camWork.look).addScaledVector(fwd.add(new V3(0,.72,0)).normalize(),Math.max(1.9,(camera.aspect<.8?.74:1.3)/(th*camera.aspect),.98/(th*(avail/h))));coinSpread=camera.aspect<.8?.7:1.6;
+  camera.setViewOffset(w,h,0,h/2-(topH+6+avail/2),w,h);camera.updateProjectionMatrix();applyCam();if(!work)showHint()}
 let lastT=performance.now(),clock=0;
 function frame(now){const dt=Math.min(.05,(now-lastT)/1000);lastT=now;clock+=dt;
   updTweens(dt);
   if(cur){cur.flaps.slice().forEach(f=>f.update(dt));if(cur.inHand&&!drag&&!reduce.matches){cur.grp.position.set(HAND.pos.x+Math.sin(clock*.9)*.004,HAND.pos.y+Math.sin(clock*1.3)*.003,HAND.pos.z);cur.grp.quaternion.copy(HAND.quat).multiply(new QT().setFromEuler(new THREE.Euler(Math.sin(clock*.7)*.012,Math.sin(clock*.5)*.016,0)))}}
-  updDebris(dt);updParticles(dt);updConfetti(dt);
-  camera.position.copy(camBase);if(shakeAmt>1e-4){camera.position.x+=(Math.random()-.5)*shakeAmt;camera.position.y+=(Math.random()-.5)*shakeAmt;shakeAmt*=Math.exp(-dt*10)}
+  updDebris(dt);updParticles(dt);updConfetti(dt);updCoins(dt);
+  applyCam();if(shakeAmt>1e-4){camera.position.x+=(Math.random()-.5)*shakeAmt;camera.position.y+=(Math.random()-.5)*shakeAmt;shakeAmt*=Math.exp(-dt*10)}
   renderer.render(scene,camera);requestAnimationFrame(frame)}
 
 /* ================= events ================= */
 $('#types').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;S.sel=b.dataset.id;renderAll();save()});
 $('#buy').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)buy(+b.dataset.n)});
 $('#go').addEventListener('click',primary);
+$('#work').addEventListener('click',startWork);
 $('#auto').addEventListener('click',()=>{auto=!auto;if(auto)autoTick();else clearTimeout(autoT);renderDock()});
 $('#snd').addEventListener('click',()=>{S.sound=!S.sound;audioInit();if(A.master)A.master.gain.setTargetAtTime(S.sound?.8:0,A.ctx.currentTime,.05);if(!S.sound&&window.speechSynthesis)speechSynthesis.cancel();renderHud();save()});
 $('#rst').addEventListener('click',()=>{S.tempo=1;renderHud();save()});
@@ -871,11 +941,12 @@ $('#drawerX').addEventListener('click',()=>openDrawer(false));
 $('#reset').addEventListener('click',e=>{const b=e.currentTarget;
   if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='再按一次就清空';clearTimeout(A.rt);A.rt=setTimeout(()=>{b.classList.remove('arm');b.textContent='全部重來'},3000);return}
   b.classList.remove('arm');b.textContent='全部重來';auto=false;clearTimeout(autoT);const snd=S.sound;
+  if(work){coins.splice(0).forEach(c=>scene.remove(c.m));work=null;camMix=0;$('#hint').hidden=true;machine.rotation.z=0}
   if(cur){disposeTicket(cur);cur=null}pile.splice(0).forEach(disposeTicket);debris.splice(0).forEach(d=>{scene.remove(d.g);d.f.geo.dispose()});
   S=fresh();S.sound=snd;inFlight=0;pendingNext=false;placeInitial();renderAll();save()});
 document.addEventListener('pointerdown',audioInit,true);
 document.addEventListener('keydown',e=>{audioInit();if(!S||!renderer)return;if(e.key==='Escape'&&!$('#drawer').hidden){openDrawer(false);return}
-  if(e.key!==' '||e.target.closest('button,a,input,textarea,select'))return;e.preventDefault();
+  if(e.key!==' '||e.target.closest('button,a,input,textarea,select'))return;e.preventDefault();if(work)return;
   if(cur&&!cur.k.done&&cur.inHand){if(cur.t.mech==='pull'){const f=cur.flaps.find(x=>!x.auto&&x.state!=='gone');if(f)f.tap(f.i%2?-1:1)}else autoScratch(cur)}else primary()});
 addEventListener('resize',fit);
 const sparkRO=new ResizeObserver(drawSpark),fitRO=new ResizeObserver(()=>fit());
@@ -890,17 +961,17 @@ function start(d){
   if(typeof S.tempo!=='number')S.tempo=1;
   if(!T[S.sel])S.sel='neon';
   if(typeof S.sound!=='boolean')S.sound=true;
-  fixMkt();initMkt();setInterval(mktTick,2000);
+  fixMkt();initMkt();setInterval(mktTick,2000);setInterval(renderWorkBtn,1000);
   initScene();
   const cvs=renderer.domElement;cvs.addEventListener('pointerdown',onDown);cvs.addEventListener('pointermove',onMove);cvs.addEventListener('pointerup',onUp);cvs.addEventListener('pointercancel',onUp);
   placeInitial();renderAll();save();fit();sparkRO.observe($('#spark'));fitRO.observe($('.dock'));fitRO.observe($('.top'));
   requestAnimationFrame(t=>{lastT=t;frame(t);$('#loading').hidden=true});
   if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>S);
-  window.__sisile={get S(){return S},get cur(){return cur},get camera(){return camera},get debris(){return debris},get pile(){return pile},get machine(){return machine},get stackGrp(){return stackGrp},LAY,mButtons,mFaces,gen,revealAll,next,buy,settle};
+  window.__sisile={get S(){return S},get cur(){return cur},get camera(){return camera},get debris(){return debris},get pile(){return pile},get machine(){return machine},get stackGrp(){return stackGrp},LAY,mButtons,mFaces,gen,get coins(){return coins},get work(){return work},startWork,revealAll,next,buy,settle};
 }
 const hot=new Promise(res=>{if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(res);else res(window.claude&&window.claude.hot&&window.claude.hot.data||{})});
-const txt=TYPES.map(t=>t.name+t.rule+t.foot).join('')+'撕撕樂最高中獎沒中往旁邊撕刮這裡號碼本機不找零籌碼餘額No.0123456789$,';
-const fonts=Promise.race([Promise.all([document.fonts.load(`900 40px "Noto Sans TC"`,txt),document.fonts.load(`500 40px "Noto Sans TC"`,txt),document.fonts.load(`40px "Bowlby One"`,'$0123456789,No.')]).catch(()=>{}),new Promise(r=>setTimeout(r,3500))]);
+const txt=TYPES.map(t=>t.name+t.rule+t.foot).join('')+'撕撕樂最高中獎沒中往旁邊撕刮這裡號碼本機不找零籌碼餘額故障吐錢中No.0123456789$,';
+const fonts=Promise.race([Promise.all([document.fonts.load(`900 40px "Noto Sans TC"`,txt),document.fonts.load(`500 40px "Noto Sans TC"`,txt),document.fonts.load(`40px "Bowlby One"`,'$0123456789,No.¢')]).catch(()=>{}),new Promise(r=>setTimeout(r,3500))]);
 Promise.all([hot,fonts,loadSyms()]).then(([d])=>{try{start(d)}catch(err){$('#loading').hidden=false;$('#loading').textContent='3D 場景啟動失敗：'+err.message}});
 }
 }
