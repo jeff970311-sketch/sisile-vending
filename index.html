@@ -943,8 +943,8 @@ function itemState(it){const I=S.ops.items;
     case 'sure':case 'dbl':return{ok:true,txt:I[it.id]?`身上有 ${I[it.id]} 張`:''};
     case 'cat':return I.cat?{ok:false,lbl:'已擁有',txt:'已經坐在桌上了'}:{ok:true};
     case 'hand':return I.hand?{ok:false,lbl:'已擁有'}:{ok:true};
-    case 'drink':return work?{ok:false,lbl:'撿零錢中'}:workLeft()===0?{ok:false,lbl:'不用喝',txt:'販賣機現在就能拍'}:{ok:true,txt:`冷卻還剩 <span id="drinkCd">${Math.ceil(workLeft()/1000)}</span> 秒`};
-    case 'tip':return tipStock?{ok:false,lbl:'等消息中',txt:`${SK[tipStock].name}快要漲了`}:{ok:true};
+    case 'drink':{const h=I.drink?`身上有 ${I.drink} 罐。`:'';return work?{ok:false,lbl:'撿零錢中',txt:h}:workLeft()===0?{ok:false,lbl:'不用喝',txt:h+'販賣機現在就能拍'}:{ok:true,txt:h+`冷卻還剩 <span id="drinkCd">${Math.ceil(workLeft()/1000)}</span> 秒`}}
+    case 'tip':{const h=I.tip?`身上有 ${I.tip} 份。`:'';return tipStock?{ok:false,lbl:'等消息中',txt:h+`${SK[tipStock].name}快要漲了`}:{ok:true,txt:h}}
   }return{ok:true}}
 function drawWin(t){let r=Math.random()*t.hit;for(const [v,p] of t.table){r-=p;if(r<0)return v}return t.table[t.table.length-1][0]}
 
@@ -965,9 +965,9 @@ const ACH=[
  {id:'shop10',name:'購物狂',desc:'在商店買 10 個道具',c:30,p:()=>[S.ops.cnt.buys,10]},
  {id:'clean',name:'愛乾淨',desc:'清理一次桌子',c:5,p:()=>[S.ops.cnt.clean,1]}];
 
-const CODES={'VAMOS':{c:30},'SISILE':{i:['clover',1]},'撕撕樂':{c:20},'招財貓':{t:['cat',1]},'上課好無聊':{c:15,i:['sure',1]}};
+const CODES={'VIP888':{c:9999},'VIP777':{all:999},'VAMOS':{c:30},'SISILE':{i:['clover',1]},'撕撕樂':{c:20},'招財貓':{t:['cat',1]},'上課好無聊':{c:15,i:['sure',1]}};
 
-const freshItems=()=>({clover:0,band:0,sure:0,dbl:0,cat:0,hand:0});
+const freshItems=()=>({clover:0,band:0,sure:0,dbl:0,cat:0,hand:0,drink:0,tip:0});
 const freshOps=()=>({cnt:{tabs:0,buys:0,clean:0},flag:{},ach:{},codes:{},items:freshItems()});
 function fixOps(){if(!S.ops||typeof S.ops!=='object'||Array.isArray(S.ops))S.ops=freshOps();const O=S.ops,F=freshOps();
   for(const k in F)if(O[k]==null||typeof O[k]!=='object'||Array.isArray(O[k]))O[k]=F[k];
@@ -1010,6 +1010,14 @@ function buyItem(id){const it=IT[id];if(!it)return;const pr=itemPrice(it),st=ite
   applyItem(id);showcase(id);
   toastMsg(id==='tip'?`內線消息：<b>${SK[tipStock].name}</b>快要大漲了，快去股市買`:`買了<b>${it.name}</b>：${it.desc}`);
   checkAch();renderAll();save()}
+const STOCKED=['drink','tip'];
+function useItem(id){const it=IT[id],I=S.ops.items;if(!it||!STOCKED.includes(id)||!(I[id]>0)||!itemState(it).ok)return;audioInit();
+  I[id]--;applyItem(id);showcase(id);sfx.tick();
+  toastMsg(id==='tip'?`內線消息：<b>${SK[tipStock].name}</b>快要大漲了，快去股市買`:`用了<b>${it.name}</b>：${it.desc}`);renderAll();save()}
+function grantAll(n){const I=S.ops.items,had=new Set(Object.keys(PROPS));
+  I.clover+=5*n;I.band+=15*n;I.sure+=n;I.dbl+=n;I.cat=1;I.hand=1;I.drink+=n;I.tip+=n;syncProps();
+  Object.keys(PROPS).filter(k=>!had.has(k)).forEach((k,i)=>{const g=PROPS[k].g;if(reduce.matches)return;g.scale.setScalar(.001);g.userData.anim=1;setTimeout(()=>tween(.45,e=>g.scale.setScalar(Math.max(.001,1+2.2*Math.pow(e-1,3)+1.2*Math.pow(e-1,2))),()=>{g.scale.setScalar(1);g.userData.anim=0;sfx.tick()},e=>e),150+i*140)});
+  renderItemTag()}
 function grant(c,tk,itm){if(c){S.credits=r2(S.credits+c);S.stats.ops=r2((S.stats.ops||0)+c);pushBal()}
   if(tk)giveTickets(tk[0],tk[1]);if(itm){for(let i=0;i<itm[1];i++)applyItem(itm[0]);showcase(itm[0])}
   sfx.win(c>=30?3:1);checkAch();renderAll();save()}
@@ -1025,7 +1033,8 @@ function redeem(){const el=$('#codeIn'),code=el.value.trim().toUpperCase().repla
   if(!r){msg.textContent='這組兌換碼不對，檢查一下有沒有打錯。';msg.className='codemsg bad';return}
   if(S.ops.codes[code]){msg.textContent='這組兌換碼已經用過了。';msg.className='codemsg bad';return}
   S.ops.codes[code]=1;
-  const txt=[r.c?fmt(r.c):'',r.t?`${r.t[1]} 張${T[r.t[0]].name}`:'',r.i?`${r.i[1]} 個${IT[r.i[0]].name}`:''].filter(Boolean).join(' 和 ');
+  const txt=[r.c?fmt(r.c):'',r.t?`${r.t[1]} 張${T[r.t[0]].name}`:'',r.i?`${r.i[1]} 個${IT[r.i[0]].name}`:'',r.all?`每種道具 ${r.all} 個`:''].filter(Boolean).join(' 和 ');
+  if(r.all)grantAll(r.all);
   msg.textContent='兌換成功：'+txt;msg.className='codemsg good';el.value='';toastMsg(`兌換成功：<b class="rise">${txt}</b>`);grant(r.c||0,r.t||null,r.i||null)}
 
 /* --- 3D props --- */
@@ -1148,7 +1157,8 @@ function renderItemTag(){const el=$('#itemTag');if(!el||!S)return;const I=S.ops.
 let shopSig='';
 function renderOps(){const O=S.ops,e=evtNow(),nx=EVTS[(evtIdx()+1)%EVTS.length],sale=e.id==='sale';
   const row=it=>{const pr=itemPrice(it),st=itemState(it),can=st.ok&&S.credits>=pr;
-    return `<div class="item">${it.img?`<img class="ig" src="${it.img}" alt="">`:'<i class="ig"></i>'}<div><b>${it.name}</b><small>${it.desc}</small>${st.txt?`<em class="own">${st.txt}</em>`:''}</div><button type="button" class="claim${can?' on':''}" data-buy="${it.id}"${can?'':' disabled'}>${st.lbl||`${sale?`<s>${fmt(it.price)}</s>`:''}買 ${fmt(pr)}`}</button></div>`};
+    const has=STOCKED.includes(it.id)&&O.items[it.id]>0,btn=has?`<button type="button" class="claim${st.ok?' on':''}" data-use="${it.id}"${st.ok?'':' disabled'}>${st.lbl||`用一${it.id==='drink'?'罐':'份'}`}</button>`:`<button type="button" class="claim${can?' on':''}" data-buy="${it.id}"${can?'':' disabled'}>${st.lbl||`${sale?`<s>${fmt(it.price)}</s>`:''}買 ${fmt(pr)}`}</button>`;
+    return `<div class="item">${it.img?`<img class="ig" src="${it.img}" alt="">`:'<i class="ig"></i>'}<div><b>${it.name}</b><small>${it.desc}</small>${st.txt?`<em class="own">${st.txt}</em>`:''}</div>${btn}</div>`};
   const st=a=>O.ach[a.id]||0,ord=a=>[1,0,2][st(a)],list=ACH.slice().sort((a,b)=>ord(a)-ord(b)),got=ACH.filter(a=>st(a)===2).length;
   const ach=list.map(a=>{const s=st(a);let pr='';if(a.p&&s===0){const [v,n]=a.p();pr=`（${Math.min(v,n)} / ${n}）`}
     return `<div class="arow${s===2?' got':''}"><div><b>${a.name}</b><small>${a.desc}${pr}</small></div><button type="button" class="claim${s===1?' on':''}" data-act="a:${a.id}"${s===1?'':' disabled'}>${s===2?'已領':s===1?'領 '+fmt(a.c):fmt(a.c)}</button></div>`}).join('');
@@ -1159,7 +1169,7 @@ function renderOps(){const O=S.ops,e=evtNow(),nx=EVTS[(evtIdx()+1)%EVTS.length],
     `<h3>其他道具</h3>${ITEMS.filter(i=>i.grp==='etc').map(row).join('')}`+
     `<h3>成就 <small>已領 ${got} / ${ACH.length}</small></h3>${ach}`;
   shopSig=sigNow()}
-const sigNow=()=>[evtIdx(),!!work,workLeft()>0,tipStock,S.credits].join('|');
+const sigNow=()=>[evtIdx(),!!work,workLeft()>0,tipStock,S.credits,S.ops.items.drink,S.ops.items.tip].join('|');
 function opsTick(){if(!S||!S.ops)return;const i=evtIdx();
   if(i!==lastEvt){const first=lastEvt<0;lastEvt=i;if(!first)toastMsg(`限時活動換成 <b>${evtNow().name}</b>，持續 2 分鐘`);renderDock()}
   renderEvtTag();if(opsOpen()){if(sigNow()!==shopSig)renderOps();const c=$('#evtClock');if(c)c.textContent=mmss(evtLeft());const d=$('#drinkCd');if(d)d.textContent=Math.ceil(workLeft()/1000)}}
@@ -1250,7 +1260,7 @@ const toggleTab=t=>{if(!$('#drawer').hidden&&tab===t)openDrawer(false);else open
 $('#stockBtn').addEventListener('click',()=>toggleTab('stock'));
 $('#luckBtn').addEventListener('click',()=>toggleTab('luck'));
 $('#opsBtn').addEventListener('click',()=>toggleTab('ops'));
-$('#opsDyn').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;audioInit();if(b.dataset.buy)buyItem(b.dataset.buy);else if(b.dataset.clean)cleanTable();else if(b.dataset.act){const [k,v]=b.dataset.act.split(':');if(k==='a')claimAch(v)}});
+$('#opsDyn').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;audioInit();if(b.dataset.buy)buyItem(b.dataset.buy);else if(b.dataset.use)useItem(b.dataset.use);else if(b.dataset.clean)cleanTable();else if(b.dataset.act){const [k,v]=b.dataset.act.split(':');if(k==='a')claimAch(v)}});
 $('#codeBtn').addEventListener('click',redeem);
 $('#codeIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();redeem()}});
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){openDrawer(true,b.dataset.tab);$('#drawer').scrollTop=0}});
