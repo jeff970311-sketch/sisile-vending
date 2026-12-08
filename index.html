@@ -229,6 +229,7 @@ h1{margin:0 auto 0 0;font:900 clamp(20px,2.6vw,30px)/1.05 "Noto Sans TC",sans-se
       <span class="hand">手上 <b id="handN">0</b> 張</span>
       <button id="go" class="go" type="button" title="也可以按空白鍵">全部撕開</button>
       <button id="auto" class="auto" type="button" aria-pressed="false">自動開完</button>
+      <button id="stow" class="auto" type="button" hidden>先放著</button>
       <button id="quick" class="auto" type="button" title="手上的彩券不跑動畫，直接全部開完" hidden>秒開</button>
       <button id="work" class="work" type="button" title="拍一下販賣機，它會故障吐零錢，趁機撿起來">拍販賣機</button>
     </div>
@@ -763,8 +764,8 @@ function flyIn(t,idx){const m=new THREE.Mesh(MAT.boxGeo,stackMats(t));m.castShad
   const mq=new QT();machine.getWorldQuaternion(mq);m.quaternion.copy(mq).multiply(new QT().setFromAxisAngle(new V3(1,0,0),Math.PI/2));scene.add(m);
   const to=stackTopPose(Math.min(idx,15));sfx.tick();
   tweenPose(m,to,.5,.5,()=>{scene.remove(m);inFlight=Math.max(0,inFlight-1);renderStack();renderDock();if(pendingNext&&(!cur||cur.k.done)){pendingNext=false;next()}})}
-function quickOpen(){if(work||inFlight||!S.stack.length)return;auto=false;clearTimeout(autoT);audioInit();
-  const c0=S.credits,ks=S.stack.splice(0),st=S.stats;let n=0,w=0,best=null;bulk=true;
+function quickOpen(){const hc=!!(cur&&cur.inHand&&!cur.k.done&&!cur.autoS&&!cur.flaps.some(f=>f.auto));if(work||inFlight||(!S.stack.length&&!hc))return;auto=false;clearTimeout(autoT);audioInit();
+  const c0=S.credits,ks=S.stack.splice(0),st=S.stats;if(hc){const o=cur;o.k.rolled=true;ks.push(o.k);cur=null;S.table=null;disposeTicket(o)}let n=0,w=0,best=null;bulk=true;
   ks.forEach(k0=>{const k=luckRoll(k0),t=T[k.t];k.done=true;n++;
     S.credits=r2(S.credits+k.prize);st.n++;st.spent+=k.free?0:t.price;st.won+=k.prize;
     if(k.prize){st.wins++;w++;st.best=Math.max(st.best,k.prize);if(!best||k.prize/t.price>best.prize/T[best.t].price)best=k;S.tempo=Math.min(2.8,S.tempo+.04+.06*Math.log2(1+k.prize/t.price))}
@@ -776,6 +777,11 @@ function quickOpen(){if(work||inFlight||!S.stack.length)return;auto=false;clearT
   toastMsg(`秒開 ${n} 張：中 ${w} 張，贏回 <b class="rise">${fmt(gain)}</b>`+(best?`，最大一筆 ${bt.name} ${fmt(best.prize)}`:''));
   if(best){sfx.win(r);if(r>=5)confettiBurst({grp:{position:HAND.pos}});if(r>=10)vamos()}else sfx.lose();
   shake(.012);renderStack();renderAll();save()}
+function stow(){if(work||!cur||!cur.inHand)return;const o=cur;audioInit();
+  if(o.k.done){toPile(o);cur=null;S.table=null}
+  else{if(o.autoS||o.flaps.some(f=>f.auto))return;o.inHand=false;cur=null;S.table=null;o.k.rolled=true;S.stack.splice(inFlight,0,o.k);
+    tweenPose(o.grp,stackTopPose(Math.min(S.stack.length-inFlight,16)-1),.35,.2,()=>{disposeTicket(o);renderStack()})}
+  sfx.slide();renderAll();showHint();save()}
 function refill(){S.credits=r2(S.credits+50);S.stats.refill++;pushBal();sfx.buy();renderAll();save()}
 function revealAll(){const o=cur;if(!o||o.k.done||!o.inHand)return;
   if(o.t.mech==='pull'){o.flaps.filter(f=>!f.auto&&f.state!=='gone').forEach((f,j)=>setTimeout(()=>{if(cur===o)f.tap(f.i%2?-1:1)},j*150/Math.sqrt(S.tempo)))}
@@ -1041,7 +1047,7 @@ function checkAch(quiet){const O=S.ops;if(S.credits>=200)O.flag.rich=1;let any=f
 
 /* --- luck: tickets are drawn honestly at purchase; lucky items re-draw a losing ticket when it reaches your hand --- */
 let bulk=false;
-function luckRoll(k){const I=S.ops.items,t=T[k.t];let p=k.prize,used=null;
+function luckRoll(k){if(k.rolled)return k;const I=S.ops.items,t=T[k.t];let p=k.prize,used=null;
   if(I.sure>0){I.sure--;used='sure';if(!p)p=drawWin(t);if(!bulk)setTimeout(()=>toastMsg('必中符生效：這張一定中'),350)}
   else{const on=I.clover>0?'clover':I.band>0?'band':null;if(on){I[on]--;used=on}
     const m=Math.min(1+(on?.4:0)+(I.cat?.15:0),.97/t.rtp);
@@ -1261,7 +1267,8 @@ function renderDock(){
   else if(S.credits<MINP){b.textContent='再領 $50 籌碼';b.disabled=false}
   else{b.textContent='籌碼不夠，換便宜的';b.disabled=true}
   $('#handN').textContent=S.stack.length;
-  const q=$('#quick');q.hidden=S.stack.length<2;q.textContent=`秒開 ${S.stack.length} 張`;q.disabled=!!work||inFlight>0;
+  const qn=S.stack.length+(cur&&!cur.k.done?1:0),q=$('#quick');q.hidden=qn<2;q.textContent=`秒開 ${qn} 張`;
+  const sw=$('#stow');sw.hidden=!cur||!!work;sw.textContent=cur&&cur.k.done?'收走':'先放著';sw.title=cur&&cur.k.done?'把開完的這張丟到旁邊':'把這張放回手上的票堆，排到最後再開';q.disabled=!!work||inFlight>0;
   const a=$('#auto');a.setAttribute('aria-pressed',String(auto));a.textContent=auto?'自動中…':'自動開完';a.disabled=!auto&&!(S.stack.length||(k&&!k.done));
   if(work){$('#buy').querySelectorAll('button').forEach(x=>{x.disabled=true});b.disabled=true;a.disabled=true}
   renderWorkBtn();
@@ -1311,6 +1318,7 @@ $('#buy').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&
 $('#go').addEventListener('click',primary);
 $('#work').addEventListener('click',startWork);
 $('#quick').addEventListener('click',quickOpen);
+$('#stow').addEventListener('click',stow);
 $('#auto').addEventListener('click',()=>{auto=!auto;if(auto)autoTick();else clearTimeout(autoT);renderDock()});
 $('#snd').addEventListener('click',()=>{S.sound=!S.sound;audioInit();if(A.master)A.master.gain.setTargetAtTime(S.sound?.8:0,A.ctx.currentTime,.05);if(!S.sound&&window.speechSynthesis)speechSynthesis.cancel();renderHud();save()});
 $('#rst').addEventListener('click',()=>{S.tempo=1;renderHud();save()});
