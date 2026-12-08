@@ -195,7 +195,7 @@ h1{margin:0 auto 0 0;font:900 clamp(20px,2.6vw,30px)/1.05 "Noto Sans TC",sans-se
 .tgl input{width:20px;height:20px;accent-color:#c40f5e}
 .sld{display:grid;grid-template-columns:5.5em 1fr;align-items:center;gap:10px;min-height:44px;font-weight:700}
 .sld input{accent-color:#c40f5e;width:100%}
-@media (max-width:560px){.top{gap:6px 6px}.led small{display:none}h1{font-size:16px!important}.go{min-width:0;padding:8px 10px;font-size:16px}.auto,.work{padding:8px 10px;font-size:14px}#stockTag{display:none}h1{font-size:17px}.drawer-btn{order:2;font-size:13px}.led{padding:4px 9px}.led b{font-size:20px}.bgm{order:3;width:100%}.meter{flex:1;width:auto}.chip small{display:none}.buy{width:100%}.buy button{flex:1}.bar{grid-template-columns:minmax(0,1fr)}.tb{padding:6px 8px}}
+@media (max-width:560px){.top{gap:6px 6px}.led small{display:none}h1{font-size:16px!important}.go{min-width:0;padding:8px 10px;font-size:16px}.auto,.work{padding:8px 10px;font-size:14px}#stockTag{display:none}h1{font-size:17px}.drawer-btn{order:2;font-size:13px}.led{padding:4px 9px}.led b{font-size:20px}.bgm{order:3;width:100%}.meter{flex:1;width:auto}.chip small{display:none}.buy{width:100%}.buy button{flex:1;min-width:0;padding:6px 4px}.buy button b{font-size:14px;white-space:nowrap}.acts{flex-wrap:wrap;gap:8px}.acts>button{flex:1 1 auto}.go{flex-grow:2}.bar{grid-template-columns:minmax(0,1fr)}.tb{padding:6px 8px}}
 @media (max-width:420px){h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
 @media (prefers-reduced-motion:reduce){.hint{animation:none}.vamos.pop{animation:none}}
 </style>
@@ -229,6 +229,7 @@ h1{margin:0 auto 0 0;font:900 clamp(20px,2.6vw,30px)/1.05 "Noto Sans TC",sans-se
       <span class="hand">手上 <b id="handN">0</b> 張</span>
       <button id="go" class="go" type="button" title="也可以按空白鍵">全部撕開</button>
       <button id="auto" class="auto" type="button" aria-pressed="false">自動開完</button>
+      <button id="quick" class="auto" type="button" title="手上的彩券不跑動畫，直接全部開完" hidden>秒開</button>
       <button id="work" class="work" type="button" title="拍一下販賣機，它會故障吐零錢，趁機撿起來">拍販賣機</button>
     </div>
   </div>
@@ -718,7 +719,7 @@ function addStamp(o,anim){const tex=ctex(stampCanvas(o.k.prize));const m=new THR
   tween(.2,e=>{m.scale.setScalar(2.6-1.6*e);m.material.opacity=Math.min(1,e*2)},()=>{sfx.thud(o.k.prize>0);shake(o.k.prize?.016:.006);const c=new V3();m.getWorldPosition(c);const n=ticketNormal();for(let i=0;i<18;i++)spawn(c,new V3((Math.random()-.5)*1.2,Math.random()*.6,(Math.random()-.5)*1.2).addScaledVector(n,.3),PAPER)},e=>e*e)}
 function stackTopPose(idx){const p=new V3(0,KD/2+idx*KD*1.15,0);stackGrp.localToWorld(p);const q=new QT();stackGrp.getWorldQuaternion(q);q.multiply(new QT().setFromAxisAngle(new V3(1,0,0),Math.PI/2));return{pos:p,quat:q}}
 function renderStack(){while(stackGrp.children.length)stackGrp.remove(stackGrp.children[0]);const vis=S.stack.slice(inFlight),n=Math.min(vis.length,16);
-  for(let j=0;j<n;j++){const k=vis[n-1-j],r=seeded(k.sn),m=new THREE.Mesh(MAT.boxGeo,stackMats(T[k.t]));m.rotation.set(Math.PI/2,0,(r()-.5)*.2);m.position.set((r()-.5)*.03,KD/2+j*KD*1.15,(r()-.5)*.03);m.castShadow=true;m.receiveShadow=true;stackGrp.add(m)}}
+  for(let j=0;j<n;j++){const k=vis[vis.length-n+j],r=seeded(k.sn),m=new THREE.Mesh(MAT.boxGeo,stackMats(T[k.t]));m.rotation.set(Math.PI/2,0,(r()-.5)*.2);m.position.set((r()-.5)*.03,KD/2+j*KD*1.15,(r()-.5)*.03);m.castShadow=true;m.receiveShadow=true;stackGrp.add(m)}}
 function toPile(o){o.inHand=false;const r=seeded(o.k.sn+'p'),yaw=(r()-.5)*1.2;
   const pos=new V3(LAY.pile[0]+(r()-.5)*.12,KD/2+pile.length*KD*1.2,LAY.pile[1]+(r()-.5)*.12),q=new QT().setFromAxisAngle(new V3(0,1,0),yaw).multiply(new QT().setFromAxisAngle(new V3(1,0,0),-Math.PI/2));
   pile.push(o);tweenPose(o.grp,{pos,quat:q},.38/Math.sqrt(S.tempo),.18);
@@ -743,7 +744,7 @@ function next(){
   if(inFlight>=S.stack.length){pendingNext=true;return}
   if(cur){toPile(cur);cur=null}
   const visN=S.stack.length-inFlight,pose=stackTopPose(Math.min(visN,16)-1);
-  const k=luckRoll(S.stack.splice(inFlight,1)[0]);S.table=k;
+  const k=luckRoll(S.stack.pop());S.table=k;
   const o=buildTicket(k);o.grp.position.copy(pose.pos);o.grp.quaternion.copy(pose.quat);scene.add(o.grp);cur=o;renderStack();
   tweenPose(o.grp,HAND,.44/Math.sqrt(S.tempo),.3,()=>{o.inHand=true;showHint()});
   sfx.slide();renderAll();save();
@@ -753,14 +754,28 @@ function buy(n,id){
   const t=T[id||S.sel],cost=t.price*n;if(S.credits<cost)return false;
   S.credits=r2(S.credits-cost);pushBal();sfx.buy();
   const need=!cur||cur.k.done,base=S.stack.length-inFlight;
-  for(let i=0;i<n;i++){S.stack.unshift(gen(t.id));inFlight++;setTimeout(()=>flyIn(t,base+i),i*85)}
-  if(need)pendingNext=true;
+  const fly=Math.min(n,12),still=n-fly;
+  for(let i=0;i<n;i++){S.stack.unshift(gen(t.id));if(i>=still){const j=i-still;inFlight++;setTimeout(()=>flyIn(t,base+still+j),j*85)}}
+  if(still)renderStack();if(need)pendingNext=true;
   renderAll();save();return true;
 }
 function flyIn(t,idx){const m=new THREE.Mesh(MAT.boxGeo,stackMats(t));m.castShadow=true;const p=new V3(0,.26,.47);machine.localToWorld(p);m.position.copy(p);
   const mq=new QT();machine.getWorldQuaternion(mq);m.quaternion.copy(mq).multiply(new QT().setFromAxisAngle(new V3(1,0,0),Math.PI/2));scene.add(m);
   const to=stackTopPose(Math.min(idx,15));sfx.tick();
   tweenPose(m,to,.5,.5,()=>{scene.remove(m);inFlight=Math.max(0,inFlight-1);renderStack();renderDock();if(pendingNext&&(!cur||cur.k.done)){pendingNext=false;next()}})}
+function quickOpen(){if(work||inFlight||!S.stack.length)return;auto=false;clearTimeout(autoT);audioInit();
+  const c0=S.credits,ks=S.stack.splice(0),st=S.stats;let n=0,w=0,best=null;bulk=true;
+  ks.forEach(k0=>{const k=luckRoll(k0),t=T[k.t];k.done=true;n++;
+    S.credits=r2(S.credits+k.prize);st.n++;st.spent+=k.free?0:t.price;st.won+=k.prize;
+    if(k.prize){st.wins++;w++;st.best=Math.max(st.best,k.prize);if(!best||k.prize/t.price>best.prize/T[best.t].price)best=k;S.tempo=Math.min(2.8,S.tempo+.04+.06*Math.log2(1+k.prize/t.price))}
+    else S.tempo=Math.max(1,S.tempo-.015);
+    luckAdd(t,k.prize);S.hist.unshift({t:k.t,p:k.prize});opsSettle(t,k)});
+  bulk=false;if(S.hist.length>60)S.hist.length=60;
+  const bt=best?T[best.t]:T[ks[ks.length-1].t],r=best?best.prize/bt.price:0;ticketMarket(bt,best?best.prize:0);pushBal();
+  const gain=r2(S.credits-c0);
+  toastMsg(`秒開 ${n} 張：中 ${w} 張，贏回 <b class="rise">${fmt(gain)}</b>`+(best?`，最大一筆 ${bt.name} ${fmt(best.prize)}`:''));
+  if(best){sfx.win(r);if(r>=5)confettiBurst({grp:{position:HAND.pos}});if(r>=10)vamos()}else sfx.lose();
+  shake(.012);renderStack();renderAll();save()}
 function refill(){S.credits=r2(S.credits+50);S.stats.refill++;pushBal();sfx.buy();renderAll();save()}
 function revealAll(){const o=cur;if(!o||o.k.done||!o.inHand)return;
   if(o.t.mech==='pull'){o.flaps.filter(f=>!f.auto&&f.state!=='gone').forEach((f,j)=>setTimeout(()=>{if(cur===o)f.tap(f.i%2?-1:1)},j*150/Math.sqrt(S.tempo)))}
@@ -1025,8 +1040,9 @@ function checkAch(quiet){const O=S.ops;if(S.credits>=200)O.flag.rich=1;let any=f
   if(any){renderOpsBadge();if(opsOpen())renderOps();save()}}
 
 /* --- luck: tickets are drawn honestly at purchase; lucky items re-draw a losing ticket when it reaches your hand --- */
+let bulk=false;
 function luckRoll(k){const I=S.ops.items,t=T[k.t];let p=k.prize,used=null;
-  if(I.sure>0){I.sure--;used='sure';if(!p)p=drawWin(t);setTimeout(()=>toastMsg('必中符生效：這張一定中'),350)}
+  if(I.sure>0){I.sure--;used='sure';if(!p)p=drawWin(t);if(!bulk)setTimeout(()=>toastMsg('必中符生效：這張一定中'),350)}
   else{const on=I.clover>0?'clover':I.band>0?'band':null;if(on){I[on]--;used=on}
     const m=Math.min(1+(on?.4:0)+(I.cat?.15:0),.97/t.rtp);
     if(!p&&m>1&&Math.random()<Math.min(1,t.hit*(m-1)/(1-t.hit)))p=drawWin(t)}
@@ -1035,8 +1051,8 @@ function luckRoll(k){const I=S.ops.items,t=T[k.t];let p=k.prize,used=null;
   syncProps();renderItemTag();
   if(p!==k.prize){const n=gen(k.t,p);n.sn=k.sn;if(k.free)n.free=true;return n}return k}
 function opsSettle(t,k){const O=S.ops,I=O.items,e=evtNow();let add=0;
-  if(k.prize&&e.boost===t.id){const bn=r2(k.prize*.5);add+=bn;O.flag.evt=1;setTimeout(()=>toastMsg(`${e.name}加碼 <b class="rise">+${fmt(bn)}</b>`),700)}
-  if(k.prize&&I.dbl>0){I.dbl--;add+=k.prize;const v=k.prize;setTimeout(()=>toastMsg(`雙倍卡生效 <b class="rise">+${fmt(v)}</b>`),450);syncProps()}
+  if(k.prize&&e.boost===t.id){const bn=r2(k.prize*.5);add+=bn;O.flag.evt=1;if(!bulk)setTimeout(()=>toastMsg(`${e.name}加碼 <b class="rise">+${fmt(bn)}</b>`),700)}
+  if(k.prize&&I.dbl>0){I.dbl--;add+=k.prize;const v=k.prize;if(!bulk)setTimeout(()=>toastMsg(`雙倍卡生效 <b class="rise">+${fmt(v)}</b>`),450);syncProps()}
   if(add){S.credits=r2(S.credits+add);S.stats.bonus=r2((S.stats.bonus||0)+add);S.bal[S.bal.length-1]=S.credits}
   if(k.prize&&k.prize===t.table[0][0])O.flag.top=1;if(S.tempo>=2.5)O.flag.fever=1;
   if(debris.length>=40&&!cleanHint){cleanHint=true;setTimeout(()=>toastMsg('桌上紙屑好多：點垃圾桶，或到「商店」清理'),1500)}
@@ -1237,7 +1253,7 @@ function renderDock(){
   const t=T[S.sel],ty=$('#types'),sl=ty.scrollLeft;
   ty.innerHTML=TYPES.map(x=>`<button class="chip" type="button" role="radio" aria-checked="${S.sel===x.id}" data-id="${x.id}" style="--c1:${x.c1}"><i>${fmt(x.price)}</i><span><b>${x.name}${evtNow().boost===x.id?'<em class="boost">+50%</em>':''}</b><small>頭獎 ${fmt(x.table[0][0])}</small></span></button>`).join('');ty.scrollLeft=sl;
   $('#info').innerHTML=`<span class="evtTag" id="evtTag"></span><span class="evtTag items" id="itemTag" hidden></span><b>${t.name}</b>：${t.rule}。每 ${odds(1/t.hit)} 張中 1 張。`;renderEvtTag();
-  $('#buy').innerHTML=[1,5,10].map(n=>`<button type="button" data-n="${n}"${S.credits<t.price*n?' disabled':''}><b>買 ${n} 張</b><span>${fmt(t.price*n)}</span></button>`).join('');
+  $('#buy').innerHTML=[1,10,50,100].map(n=>`<button type="button" data-n="${n}"${S.credits<t.price*n?' disabled':''}><b>買 ${n} 張</b><span>${fmt(t.price*n)}</span></button>`).join('');
   const k=cur&&cur.k,b=$('#go');
   if(k&&!k.done){b.textContent=cur.t.mech==='pull'?'全部撕開':'全部刮開';b.disabled=false}
   else if(S.stack.length){b.textContent='下一張';b.disabled=false}
@@ -1245,6 +1261,7 @@ function renderDock(){
   else if(S.credits<MINP){b.textContent='再領 $50 籌碼';b.disabled=false}
   else{b.textContent='籌碼不夠，換便宜的';b.disabled=true}
   $('#handN').textContent=S.stack.length;
+  const q=$('#quick');q.hidden=S.stack.length<2;q.textContent=`秒開 ${S.stack.length} 張`;q.disabled=!!work||inFlight>0;
   const a=$('#auto');a.setAttribute('aria-pressed',String(auto));a.textContent=auto?'自動中…':'自動開完';a.disabled=!auto&&!(S.stack.length||(k&&!k.done));
   if(work){$('#buy').querySelectorAll('button').forEach(x=>{x.disabled=true});b.disabled=true;a.disabled=true}
   renderWorkBtn();
@@ -1293,6 +1310,7 @@ $('#types').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b
 $('#buy').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)buy(+b.dataset.n)});
 $('#go').addEventListener('click',primary);
 $('#work').addEventListener('click',startWork);
+$('#quick').addEventListener('click',quickOpen);
 $('#auto').addEventListener('click',()=>{auto=!auto;if(auto)autoTick();else clearTimeout(autoT);renderDock()});
 $('#snd').addEventListener('click',()=>{S.sound=!S.sound;audioInit();if(A.master)A.master.gain.setTargetAtTime(S.sound?.8:0,A.ctx.currentTime,.05);if(!S.sound&&window.speechSynthesis)speechSynthesis.cancel();renderHud();save()});
 $('#rst').addEventListener('click',()=>{S.tempo=1;renderHud();save()});
@@ -1346,7 +1364,7 @@ function start(d){
   requestAnimationFrame(t=>{lastT=t;frame(t);$('#loading').hidden=true});
   setTimeout(opsHello,1300);
   if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>S);
-  window.__sisile={get S(){return S},get cur(){return cur},get camera(){return camera},get debris(){return debris},get pile(){return pile},get machine(){return machine},get stackGrp(){return stackGrp},LAY,mButtons,mFaces,gen,get coins(){return coins},get work(){return work},startWork,revealAll,next,buy,settle,EVTS,ACH,ITEMS,CODES,claimAch,redeem,checkAch,giveTickets,buyItem,cleanTable,luckRoll,get PROPS(){return PROPS},get trash(){return trash},get trashHit(){return trashHit},setEvt(i){evtForce=i;opsTick();renderAll()},get MU(){return MU}};
+  window.__sisile={get S(){return S},get cur(){return cur},get camera(){return camera},get debris(){return debris},get pile(){return pile},get machine(){return machine},get stackGrp(){return stackGrp},LAY,mButtons,mFaces,gen,get coins(){return coins},get work(){return work},startWork,revealAll,next,buy,settle,EVTS,ACH,ITEMS,CODES,claimAch,redeem,checkAch,giveTickets,buyItem,cleanTable,luckRoll,get PROPS(){return PROPS},get trash(){return trash},get trashHit(){return trashHit},setEvt(i){evtForce=i;opsTick();renderAll()},get MU(){return MU},quickOpen};
 }
 const hot=new Promise(res=>{if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(res);else res(window.claude&&window.claude.hot&&window.claude.hot.data||{})});
 const txt=TYPES.map(t=>t.name+t.rule+t.foot).join('')+'撕撕樂最高中獎沒中往旁邊撕刮這裡號碼本機不找零籌碼餘額故障吐錢中No.0123456789$,必中雙倍卡能量飲料內線消息某股即將大漲千萬兩清桌子';
