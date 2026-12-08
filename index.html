@@ -184,6 +184,17 @@ h1{margin:0 auto 0 0;font:900 clamp(20px,2.6vw,30px)/1.05 "Noto Sans TC",sans-se
 .codemsg{margin:6px 0 0;font-size:14px;font-weight:700;min-height:1.5em}
 .codemsg.good{color:#0d8a4a}.codemsg.bad{color:#c40f5e}
 @media (max-width:860px){.bar{grid-template-columns:minmax(0,1fr) auto}.info{grid-column:1/-1}.acts{grid-column:1/-1;justify-content:space-between}.go{flex:1}}
+.mus-pick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.mus-pick button{border:1.5px solid #cdbfae;background:transparent;border-radius:12px;padding:10px 12px;min-height:64px;text-align:left;cursor:pointer;color:var(--dark);font-weight:900}
+.mus-pick button small{display:block;font-weight:500;font-size:13px;color:#7a6a62;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mus-pick button[aria-checked=true]{border-color:#c40f5e;background:#fde6ef;box-shadow:inset 0 0 0 1px #c40f5e}
+.upl{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:10px;background:#c40f5e;color:#fff;font-weight:900;cursor:pointer}
+.upl input{position:absolute;width:1px;height:1px;opacity:0}
+.upl:focus-within{outline:3px solid #ffd400;outline-offset:2px}
+.tgl{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:700}
+.tgl input{width:20px;height:20px;accent-color:#c40f5e}
+.sld{display:grid;grid-template-columns:5.5em 1fr;align-items:center;gap:10px;min-height:44px;font-weight:700}
+.sld input{accent-color:#c40f5e;width:100%}
 @media (max-width:560px){.top{gap:6px 6px}.led small{display:none}h1{font-size:16px!important}.go{min-width:0;padding:8px 10px;font-size:16px}.auto,.work{padding:8px 10px;font-size:14px}#stockTag{display:none}h1{font-size:17px}.drawer-btn{order:2;font-size:13px}.led{padding:4px 9px}.led b{font-size:20px}.bgm{order:3;width:100%}.meter{flex:1;width:auto}.chip small{display:none}.buy{width:100%}.buy button{flex:1}.bar{grid-template-columns:minmax(0,1fr)}.tb{padding:6px 8px}}
 @media (max-width:420px){h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
 @media (prefers-reduced-motion:reduce){.hint{animation:none}.vamos.pop{animation:none}}
@@ -199,7 +210,7 @@ h1{margin:0 auto 0 0;font:900 clamp(20px,2.6vw,30px)/1.05 "Noto Sans TC",sans-se
     <div class="bgm-read"><i id="beat"></i><small>BGM</small><b id="bpm">96</b><small id="mult">×1.00</small><em id="stage">暖身</em></div>
     <div class="meter" title="中獎越多，音樂越快"><i id="meterFill"></i></div>
     <button id="snd" class="tb" type="button" aria-pressed="true">音樂開</button>
-    <button id="rst" class="tb" type="button">速度歸零</button>
+    <button id="musBtn" class="tb" type="button" aria-expanded="false">選音樂</button>
   </div>
   <button id="opsBtn" class="tb drawer-btn" type="button" aria-expanded="false" aria-label="商店">商店<span id="opsDot" hidden></span></button>
   <button id="stockBtn" class="tb drawer-btn" type="button" aria-expanded="false">股市<span id="stockTag"></span></button>
@@ -224,7 +235,7 @@ h1{margin:0 auto 0 0;font:900 clamp(20px,2.6vw,30px)/1.05 "Noto Sans TC",sans-se
 </footer>
 
 <aside class="drawer" id="drawer" hidden aria-label="商店、股市與報表">
-  <div class="dhead"><div class="tabs" id="tabs" role="tablist"><button type="button" role="tab" data-tab="ops" aria-controls="tab-ops">商店</button><button type="button" role="tab" data-tab="stock" aria-controls="tab-stock">股市</button><button type="button" role="tab" data-tab="luck" aria-controls="tab-luck">手氣報告</button><button type="button" role="tab" data-tab="pay" aria-controls="tab-pay">獎金與收據</button></div><button class="x" id="drawerX" type="button" aria-label="關閉">✕</button></div>
+  <div class="dhead"><div class="tabs" id="tabs" role="tablist"><button type="button" role="tab" data-tab="ops" aria-controls="tab-ops">商店</button><button type="button" role="tab" data-tab="stock" aria-controls="tab-stock">股市</button><button type="button" role="tab" data-tab="luck" aria-controls="tab-luck">手氣報告</button><button type="button" role="tab" data-tab="pay" aria-controls="tab-pay">獎金與收據</button><button type="button" role="tab" data-tab="mus" aria-controls="tab-mus">音樂</button></div><button class="x" id="drawerX" type="button" aria-label="關閉">✕</button></div>
   <section id="tab-ops" role="tabpanel" hidden>
     <div id="opsDyn"></div>
     <h3>兌換碼</h3>
@@ -251,6 +262,20 @@ h1{margin:0 auto 0 0;font:900 clamp(20px,2.6vw,30px)/1.05 "Noto Sans TC",sans-se
     <h3>最近開的彩券</h3>
     <div class="hist" id="hist"></div>
     <button id="reset" class="reset" type="button">全部重來</button>
+  </section>
+  <section id="tab-mus" role="tabpanel" hidden>
+    <h2>背景音樂</h2>
+    <div class="mus-pick" id="musPick" role="radiogroup" aria-label="音樂來源">
+      <button type="button" role="radio" data-src="synth">內建電子樂<small>中獎越多越快</small></button>
+      <button type="button" role="radio" data-src="file">我的歌<small id="musName">還沒選</small></button>
+    </div>
+    <label class="upl">選一首歌<input id="musFile" type="file" accept="audio/*"></label>
+    <p class="note">mp3、m4a、wav 都可以。歌只存在這台裝置的瀏覽器裡，不會上傳。</p>
+    <h3>設定</h3>
+    <label class="tgl"><input id="musSpeed" type="checkbox"> 中獎時音樂變快</label>
+    <label class="sld"><span>音樂音量</span><input id="musVol" type="range" min="0" max="100"></label>
+    <label class="sld"><span>音效音量</span><input id="fxVol" type="range" min="0" max="100"></label>
+    <button id="rst" class="reset" type="button">速度歸零</button>
   </section>
   <p class="note">籌碼和股票全是虛擬的，不能兌現。</p>
 </aside>
@@ -353,11 +378,11 @@ function audioInit(){
   const c=new AC();A.ctx=c;
   const comp=c.createDynamicsCompressor();comp.connect(c.destination);
   A.master=c.createGain();A.master.gain.value=S.sound?.8:0;A.master.connect(comp);
-  A.music=c.createGain();A.music.gain.value=.45;A.music.connect(A.master);
-  A.fx=c.createGain();A.fx.gain.value=1;A.fx.connect(A.master);
+  A.music=c.createGain();A.music.gain.value=S.music.vol*.9;A.music.connect(A.master);
+  A.fx=c.createGain();A.fx.gain.value=S.music.fx*2;A.fx.connect(A.master);
   const b=c.createBuffer(1,c.sampleRate,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;A.noise=b;
   const src=c.createBufferSource(),bp=c.createBiquadFilter();src.buffer=b;src.loop=true;bp.type='bandpass';bp.frequency.value=3400;bp.Q.value=.9;A.scr=c.createGain();A.scr.gain.value=0;src.connect(bp).connect(A.scr).connect(A.fx);src.start();
-  A.step=0;A.next=c.currentTime+.08;A.timer=setInterval(sched,25);
+  A.step=0;A.next=c.currentTime+.08;A.timer=setInterval(sched,25);musSync();
 }
 function env(g,t,a,peak,dec){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+dec)}
 function tone(t,type,f,peak,dec,dest,filt){const c=A.ctx,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);env(g,t,.005,peak,dec);let n=o;if(filt){const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=filt;o.connect(lp);n=lp}n.connect(g).connect(dest||A.music);o.start(t);o.stop(t+dec+.06);return o}
@@ -367,7 +392,7 @@ function kick(t){const c=A.ctx,o=c.createOscillator(),g=c.createGain();o.frequen
 function riser(t,d){const c=A.ctx,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=A.noise;s.loop=true;f.type='bandpass';f.Q.value=3;f.frequency.setValueAtTime(400,t);f.frequency.exponentialRampToValueAtTime(6000,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.16,t+d);g.gain.linearRampToValueAtTime(0,t+d+.03);s.connect(f).connect(g).connect(A.music);s.start(t);s.stop(t+d+.06)}
 const PROG=[[110,[220,261.63,329.63]],[87.31,[220,261.63,349.23]],[130.81,[196,261.63,329.63]],[98,[196,246.94,293.66]]];
 function step(n,t){
-  const s=n%16,bar=Math.floor(n/16)%4,[root,ch]=PROG[bar],m=S.tempo,pf=Math.pow(m,.22);
+  const s=n%16,bar=Math.floor(n/16)%4,[root,ch]=PROG[bar],m=mt(),pf=Math.pow(m,.22);
   if(s%4===0){kick(t);setTimeout(beat,Math.max(0,(t-A.ctx.currentTime)*1000))}
   if(s===3||s===6||s===11||s===14)noiseHit(t,'bandpass',1600,1.2,.45,.14);
   if(s%2===0||m>=1.6)noiseHit(t,'highpass',7500,.7,s%4===2&&m>=1.6?.12:.08,s%4===2&&m>=1.6?.15:.035);
@@ -377,8 +402,25 @@ function step(n,t){
   if(m>=2&&s===0&&bar===3)riser(t,16*60/(BASE*m)/4);
   if(m>=2.5&&s>=12&&bar===3)noiseHit(t,'bandpass',1800,1.4,.3,.08);
 }
-function sched(){const c=A.ctx;if(!S.sound){A.next=c.currentTime+.05;return}
-  while(A.next<c.currentTime+.12){step(A.step,A.next);A.next+=60/(BASE*S.tempo)/4;A.step++}}
+function sched(){const c=A.ctx;if(!S.sound||S.music.src==='file'){A.next=c.currentTime+.05;return}
+  while(A.next<c.currentTime+.12){step(A.step,A.next);A.next+=60/(BASE*mt())/4;A.step++}}
+const mt=()=>S.music.speed?S.tempo:1;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const MU={el:null,node:null,url:null};
+function fixMusic(){if(!S.music||typeof S.music!=='object'||Array.isArray(S.music))S.music={};const M=S.music;
+  if(M.src!=='file')M.src='synth';if(typeof M.speed!=='boolean')M.speed=true;if(!(M.vol>=0&&M.vol<=1))M.vol=.5;if(!(M.fx>=0&&M.fx<=1))M.fx=.5;if(typeof M.name!=='string')M.name=''}
+function musGain(){if(!A.ctx)return;const t=A.ctx.currentTime;A.music.gain.setTargetAtTime(S.music.vol*.9,t,.03);A.fx.gain.setTargetAtTime(S.music.fx*2,t,.03)}
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('sisile-music',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function songSave(f){try{const db=await idb();await new Promise((res,rej)=>{const tx=db.transaction('f','readwrite');tx.objectStore('f').put({blob:f,name:f.name},'bgm');tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})}catch(e){}}
+async function songLoad(){try{const db=await idb();return await new Promise(res=>{const q=db.transaction('f').objectStore('f').get('bgm');q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}catch(e){return null}}
+function songUse(blob){if(MU.url)URL.revokeObjectURL(MU.url);MU.url=URL.createObjectURL(blob);if(!MU.el){MU.el=new Audio();MU.el.loop=true;MU.el.preload='auto'}MU.el.src=MU.url;musSync()}
+function musSync(){const el=MU.el;if(!el||!S)return;
+  if(A.ctx&&!MU.node){try{MU.node=A.ctx.createMediaElementSource(el);MU.node.connect(A.music)}catch(e){}}
+  const on=S.sound&&S.music.src==='file'&&!!MU.url&&!!MU.node;el.playbackRate=S.music.speed?1+(S.tempo-1)*.35:1;
+  if(on){if(el.paused)el.play().catch(()=>{})}else if(!el.paused)el.pause()}
+function renderMus(){const M=S.music;document.querySelectorAll('#musPick [data-src]').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.src===M.src)));
+  $('#musName').textContent=M.name||'還沒選';$('#musSpeed').checked=M.speed;$('#musVol').value=Math.round(M.vol*100);$('#fxVol').value=Math.round(M.fx*100)}
+
 function beat(){const b=$('#beat');b.classList.add('on');setTimeout(()=>b.classList.remove('on'),70)}
 const sfx={
   crackle(n,base){if(!ok())return;const t=A.ctx.currentTime;n=Math.min(12,Math.round(n));for(let i=0;i<n;i++)grain(t+Math.random()*.04,(base||2600)*(.55+Math.random()*1.5),.06+Math.random()*.2,.003+Math.random()*.009)},
@@ -1190,7 +1232,7 @@ function makeThumbs(){try{const sz=144,nc=4,nr=Math.ceil(ITEMS.length/nc),AW=sz*
 let tab='stock';
 const STAGES=[[2.5,'失控'],[2,'起飛'],[1.6,'沸騰'],[1.25,'加速'],[0,'暖身']];
 function renderHud(){$('#bpm').textContent=Math.round(BASE*S.tempo);$('#mult').textContent='×'+S.tempo.toFixed(2);$('#stage').textContent=STAGES.find(x=>S.tempo>=x[0])[1];
-  $('#meterFill').style.width=((S.tempo-1)/1.8*100).toFixed(1)+'%';$('#snd').textContent=S.sound?'音樂開':'音樂關';$('#snd').setAttribute('aria-pressed',String(S.sound));$('#cred').textContent=fmt(S.credits);drawLed()}
+  $('#meterFill').style.width=((S.tempo-1)/1.8*100).toFixed(1)+'%';$('#snd').textContent=S.sound?'音樂開':'音樂關';$('#snd').setAttribute('aria-pressed',String(S.sound));$('#cred').textContent=fmt(S.credits);drawLed();musSync()}
 function renderDock(){
   const t=T[S.sel],ty=$('#types'),sl=ty.scrollLeft;
   ty.innerHTML=TYPES.map(x=>`<button class="chip" type="button" role="radio" aria-checked="${S.sel===x.id}" data-id="${x.id}" style="--c1:${x.c1}"><i>${fmt(x.price)}</i><span><b>${x.name}${evtNow().boost===x.id?'<em class="boost">+50%</em>':''}</b><small>頭獎 ${fmt(x.table[0][0])}</small></span></button>`).join('');ty.scrollLeft=sl;
@@ -1210,8 +1252,8 @@ function renderDock(){
 }
 function renderDrawer(){if($('#drawer').hidden)return;
   document.querySelectorAll('#tabs [role=tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===tab)));
-  ['ops','stock','luck','pay'].forEach(k=>{$('#tab-'+k).hidden=k!==tab});
-  if(tab==='ops')renderOps();else if(tab==='stock')renderMkt();else if(tab==='luck')renderLuck();else renderPay()}
+  ['ops','stock','luck','pay','mus'].forEach(k=>{$('#tab-'+k).hidden=k!==tab});
+  if(tab==='ops')renderOps();else if(tab==='stock')renderMkt();else if(tab==='luck')renderLuck();else if(tab==='mus')renderMus();else renderPay()}
 function renderPay(){const t=T[S.sel],s=S.stats,net=s.won-s.spent;
   $('#payTitle').textContent=t.name+'的獎金表';const pay=$('#pay');pay.style.setProperty('--c1',t.c1);
   pay.innerHTML=`<p class="rule">${t.rule}</p><table><thead><tr><th>${t.mech==='pull'?'圖案':'獎項'}</th><th>獎金</th><th>機率</th></tr></thead><tbody>${t.table.map(([v,p],i)=>`<tr><td>${t.mech==='pull'?icon(t.syms[i]).repeat(3):RANK[i]}</td><td>${fmt(v)}</td><td>1/${odds(1/p)}</td></tr>`).join('')}</tbody></table><p class="odds">平均每 ${odds(1/t.hit)} 張中 1 張；長期來看，每花 $100 大約拿回 $${Math.round(t.rtp*100)}。</p>`;
@@ -1254,7 +1296,14 @@ $('#work').addEventListener('click',startWork);
 $('#auto').addEventListener('click',()=>{auto=!auto;if(auto)autoTick();else clearTimeout(autoT);renderDock()});
 $('#snd').addEventListener('click',()=>{S.sound=!S.sound;audioInit();if(A.master)A.master.gain.setTargetAtTime(S.sound?.8:0,A.ctx.currentTime,.05);if(!S.sound&&window.speechSynthesis)speechSynthesis.cancel();renderHud();save()});
 $('#rst').addEventListener('click',()=>{S.tempo=1;renderHud();save()});
-const openDrawer=(v,t)=>{const was=!$('#drawer').hidden;if(t)tab=t;$('#drawer').hidden=!v;$('#opsBtn').setAttribute('aria-expanded',String(v&&tab==='ops'));$('#stockBtn').setAttribute('aria-expanded',String(v&&tab==='stock'));$('#luckBtn').setAttribute('aria-expanded',String(v&&tab==='luck'));
+$('#musPick').addEventListener('click',e=>{const b=e.target.closest('[data-src]');if(!b)return;audioInit();
+  if(b.dataset.src==='file'&&!MU.url){$('#musFile').click();return}S.music.src=b.dataset.src;musSync();renderMus();save()});
+$('#musFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;audioInit();S.music.src='file';S.music.name=f.name;songUse(f);songSave(f);renderMus();save();toastMsg(`背景音樂換成 <b>${esc(f.name)}</b>`);e.target.value=''});
+$('#musSpeed').addEventListener('change',e=>{S.music.speed=e.target.checked;musSync();renderHud();save()});
+$('#musVol').addEventListener('input',e=>{S.music.vol=e.target.value/100;musGain();save()});
+$('#fxVol').addEventListener('input',e=>{S.music.fx=e.target.value/100;musGain();save()});
+$('#musBtn').addEventListener('click',()=>toggleTab('mus'));
+const openDrawer=(v,t)=>{const was=!$('#drawer').hidden;if(t)tab=t;$('#drawer').hidden=!v;$('#opsBtn').setAttribute('aria-expanded',String(v&&tab==='ops'));$('#stockBtn').setAttribute('aria-expanded',String(v&&tab==='stock'));$('#luckBtn').setAttribute('aria-expanded',String(v&&tab==='luck'));$('#musBtn').setAttribute('aria-expanded',String(v&&tab==='mus'));
   if(v){renderDrawer();if(!was){$('#drawer').scrollTop=0;const b=document.querySelector(`#tabs [data-tab="${tab}"]`);if(b)b.focus()}}};
 const toggleTab=t=>{if(!$('#drawer').hidden&&tab===t)openDrawer(false);else openDrawer(true,t)};
 $('#stockBtn').addEventListener('click',()=>toggleTab('stock'));
@@ -1268,10 +1317,10 @@ $('#stocks').addEventListener('click',e=>{const b=e.target.closest('button[data-
 $('#drawerX').addEventListener('click',()=>openDrawer(false));
 $('#reset').addEventListener('click',e=>{const b=e.currentTarget;
   if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='再按一次就清空';clearTimeout(A.rt);A.rt=setTimeout(()=>{b.classList.remove('arm');b.textContent='全部重來'},3000);return}
-  b.classList.remove('arm');b.textContent='全部重來';auto=false;clearTimeout(autoT);const snd=S.sound;
+  b.classList.remove('arm');b.textContent='全部重來';auto=false;clearTimeout(autoT);const snd=S.sound,mus=S.music;
   if(work){coins.splice(0).forEach(c=>scene.remove(c.m));work=null;camMix=0;$('#hint').hidden=true;machine.rotation.z=0}
   if(cur){disposeTicket(cur);cur=null}pile.splice(0).forEach(disposeTicket);debris.splice(0).forEach(d=>{scene.remove(d.g);d.f.geo.dispose()});
-  S=fresh();fixOps();tipStock=null;S.sound=snd;$('#codeMsg').textContent='';inFlight=0;pendingNext=false;placeInitial();syncProps();fillTrash();renderAll();save()});
+  S=fresh();fixOps();tipStock=null;S.sound=snd;S.music=mus;$('#codeMsg').textContent='';inFlight=0;pendingNext=false;placeInitial();syncProps();fillTrash();renderAll();save()});
 document.addEventListener('pointerdown',audioInit,true);
 document.addEventListener('keydown',e=>{audioInit();if(!S||!renderer)return;if(e.key==='Escape'&&!$('#drawer').hidden){openDrawer(false);return}
   if(e.key!==' '||e.target.closest('button,a,input,textarea,select'))return;e.preventDefault();if(work)return;
@@ -1289,6 +1338,7 @@ function start(d){
   if(typeof S.tempo!=='number')S.tempo=1;
   if(!T[S.sel])S.sel='neon';
   if(typeof S.sound!=='boolean')S.sound=true;
+  fixMusic();if(S.music.src==='file')songLoad().then(r=>{if(r&&r.blob)songUse(r.blob);else{S.music.src='synth';save()}});
   fixMkt();fixOps();checkAch(true);lastEvt=evtIdx();initMkt();setInterval(mktTick,2000);setInterval(()=>{renderWorkBtn();opsTick()},1000);
   initScene();buildEnv();buildTrash();makeThumbs();syncProps();
   const cvs=renderer.domElement;cvs.addEventListener('pointerdown',onDown);cvs.addEventListener('pointermove',onMove);cvs.addEventListener('pointerup',onUp);cvs.addEventListener('pointercancel',onUp);
@@ -1296,7 +1346,7 @@ function start(d){
   requestAnimationFrame(t=>{lastT=t;frame(t);$('#loading').hidden=true});
   setTimeout(opsHello,1300);
   if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>S);
-  window.__sisile={get S(){return S},get cur(){return cur},get camera(){return camera},get debris(){return debris},get pile(){return pile},get machine(){return machine},get stackGrp(){return stackGrp},LAY,mButtons,mFaces,gen,get coins(){return coins},get work(){return work},startWork,revealAll,next,buy,settle,EVTS,ACH,ITEMS,CODES,claimAch,redeem,checkAch,giveTickets,buyItem,cleanTable,luckRoll,get PROPS(){return PROPS},get trash(){return trash},get trashHit(){return trashHit},setEvt(i){evtForce=i;opsTick();renderAll()}};
+  window.__sisile={get S(){return S},get cur(){return cur},get camera(){return camera},get debris(){return debris},get pile(){return pile},get machine(){return machine},get stackGrp(){return stackGrp},LAY,mButtons,mFaces,gen,get coins(){return coins},get work(){return work},startWork,revealAll,next,buy,settle,EVTS,ACH,ITEMS,CODES,claimAch,redeem,checkAch,giveTickets,buyItem,cleanTable,luckRoll,get PROPS(){return PROPS},get trash(){return trash},get trashHit(){return trashHit},setEvt(i){evtForce=i;opsTick();renderAll()},get MU(){return MU}};
 }
 const hot=new Promise(res=>{if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(res);else res(window.claude&&window.claude.hot&&window.claude.hot.data||{})});
 const txt=TYPES.map(t=>t.name+t.rule+t.foot).join('')+'撕撕樂最高中獎沒中往旁邊撕刮這裡號碼本機不找零籌碼餘額故障吐錢中No.0123456789$,必中雙倍卡能量飲料內線消息某股即將大漲千萬兩清桌子';
