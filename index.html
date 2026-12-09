@@ -1580,7 +1580,10 @@ function loadGirl(){const k=OPK,O=OPS[k];if(!O.p)O.p=(k==='fox'?loadFox():loadVr
   return O.p.then(o=>{if(OPK===k)bindRig(o);else if(OPS[OPK].o)bindRig(OPS[OPK].o);return !!o})}
 function loadVrm(){return (THREE.GLTFLoader?Promise.resolve():addScript('vendor/GLTFLoader.js'))
   .then(()=>window.THREE_VRM||addScript('vendor/three-vrm.min.js'))
-  .then(()=>new Promise((ok,no)=>new THREE.GLTFLoader().load('models/shino.vrm',ok,undefined,no)))
+  .then(()=>fetch('models/shino.vrm').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null))
+  .then(b=>b&&b.byteLength>12&&new Uint32Array(b,0,1)[0]===0x46546C67?b:fetch('models/shino.vrm.b64.txt').then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.text()})
+    .then(t=>{const s=atob(t.trim()),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer}))
+  .then(b=>new Promise((ok,no)=>new THREE.GLTFLoader().parse(b,'',ok,no)))
   .then(g=>THREE_VRM.VRM.from(g)).then(setupGirl)}
 function gWorld(x,y,z){return girl.scene.localToWorld(new V3(x,y,z))}
 function setupGirl(v){const s=v.scene;s.rotation.y=Math.PI;s.position.set(0,GY,GZ);s.visible=false;s.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false}});
