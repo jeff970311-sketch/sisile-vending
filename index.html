@@ -1077,7 +1077,7 @@ const ACH=[
  {id:'shop10',name:'購物狂',desc:'在商店買 10 個道具',c:30,p:()=>[S.ops.cnt.buys,10]},
  {id:'clean',name:'愛乾淨',desc:'清理一次桌子',c:5,p:()=>[S.ops.cnt.clean,1]}];
 
-const CODES={'VIP888':{c:9999},'VIP777':{all:999},'VIP12345':{all:9999},'VAMOS':{c:30},'SISILE':{i:['clover',1]},'撕撕樂':{c:20},'招財貓':{t:['cat',1]},'上課好無聊':{c:15,i:['sure',1]}};
+const CODES={'VIP888':{c:9999,rep:true},'VIP777':{all:999,rep:true},'VIP12345':{all:9999,rep:true},'VAMOS':{c:30},'SISILE':{i:['clover',1]},'撕撕樂':{c:20},'招財貓':{t:['cat',1]},'上課好無聊':{c:15,i:['sure',1]}};
 
 const freshItems=()=>({clover:0,band:0,sure:0,dbl:0,cat:0,hand:0,drink:0,tip:0});
 const freshOps=()=>({cnt:{tabs:0,buys:0,clean:0},flag:{},ach:{},codes:{},items:freshItems()});
@@ -1145,7 +1145,7 @@ function claimAch(id){const O=S.ops,a=ACH.find(x=>x.id===id);if(!a||O.ach[id]!==
 function redeem(){const el=$('#codeIn'),code=el.value.trim().toUpperCase().replace(/\s+/g,''),msg=$('#codeMsg');if(!code)return;audioInit();
   const r=CODES[code];
   if(!r){msg.textContent='這組兌換碼不對，檢查一下有沒有打錯。';msg.className='codemsg bad';return}
-  if(S.ops.codes[code]){msg.textContent='這組兌換碼已經用過了。';msg.className='codemsg bad';return}
+  if(S.ops.codes[code]&&!r.rep){msg.textContent='這組兌換碼已經用過了。';msg.className='codemsg bad';return}
   S.ops.codes[code]=1;
   const txt=[r.c?fmt(r.c):'',r.t?`${r.t[1]} 張${T[r.t[0]].name}`:'',r.i?`${r.i[1]} 個${IT[r.i[0]].name}`:'',r.all?`每種道具 ${r.all} 個`:''].filter(Boolean).join(' 和 ');
   if(r.all)grantAll(r.all);
