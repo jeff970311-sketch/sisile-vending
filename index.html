@@ -282,6 +282,8 @@ body.duel-on .dock{display:none}
 .dfade.on{opacity:1}
 .dfade b{font-weight:900;font-size:clamp(44px,10vw,104px);letter-spacing:.32em;padding-left:.32em;color:#ff3b3b;text-shadow:0 0 28px rgba(255,40,40,.75)}
 .dfade.on b{animation:dtitle 1s ease-out}
+.dfade small{font-size:14px;color:#9a8a80;letter-spacing:.1em}
+.dsbox .dscredit{font-size:12px;color:#9a8a80;margin:8px 0 0}
 .dfade span{font-weight:700;color:#d8c8c0;font-size:18px;letter-spacing:.2em}
 @keyframes dtitle{0%{opacity:0;transform:scale(1.3);letter-spacing:.6em}100%{opacity:1;transform:none}}
 .hurt{position:fixed;inset:0;z-index:12;pointer-events:none;background:radial-gradient(ellipse at center,rgba(200,0,20,0) 40%,rgba(200,0,20,.7) 100%);opacity:0}
@@ -325,7 +327,7 @@ body.duel-on .dock{display:none}
       <button id="stow" class="auto" type="button" hidden>先放著</button>
       <button id="quick" class="auto" type="button" title="手上的彩券不跑動畫，直接全部開完" hidden>秒開</button>
       <button id="work" class="work" type="button" title="拍一下販賣機，它會故障吐零錢，趁機撿起來">拍販賣機</button>
-      <button id="duelBtn" class="duelb" type="button" title="押籌碼，跟販賣機玩散彈槍對決">賭命</button>
+      <button id="duelBtn" class="duelb" type="button" title="押籌碼，跟販賣機的看板娘玩散彈槍對決">賭命</button>
     </div>
   </div>
 </footer>
@@ -334,29 +336,33 @@ body.duel-on .dock{display:none}
   <div class="dgrid">
     <div class="dmid"><p class="dmsg" id="dMsg" role="status" aria-live="polite"></p><div class="dshells" id="dShells"></div></div>
     <div class="dside"><div class="dwho"><b>你</b><span class="dhp" id="dHp0"></span></div><div class="dinv" id="dInv0"></div></div>
-    <div class="dside cpu"><div class="dwho"><b>販賣機</b><span class="dhp" id="dHp1"></span></div><div class="dinv" id="dInv1"></div></div>
+    <div class="dside cpu"><div class="dwho"><b class="opn">酒狐</b><span class="dhp" id="dHp1"></span></div><div class="dinv" id="dInv1"></div></div>
   </div>
   <div class="dacts">
     <button id="dSelf" class="dbtn self" type="button">對自己開槍<small>空包彈可以再開一次</small></button>
-    <button id="dOpp" class="dbtn opp" type="button">對販賣機開槍<small>實彈打掉它的命</small></button>
+    <button id="dOpp" class="dbtn opp" type="button">對<span class="opn">酒狐</span>開槍<small>實彈打掉她一條命</small></button>
     <div class="dmeta"><span>賭金 <b id="dBet"></b></span><button id="dQuit" class="dq" type="button">認輸</button></div>
   </div>
   <div class="dend" id="dEnd" hidden></div>
 </section>
 <div class="dsetup" id="duelSetup" hidden role="dialog" aria-modal="true" aria-labelledby="dsTitle">
   <div class="dsbox">
-    <h2 id="dsTitle">賭命：跟販賣機對決</h2>
-    <p>一把散彈槍，實彈和空包彈混在一起裝。你和販賣機輪流開槍，先把對方 4 條命打光的贏。</p>
+    <h2 id="dsTitle">賭命：跟<span class="opn">酒狐</span>對決</h2>
+    <p>一把散彈槍，實彈和空包彈混在一起裝。你和販賣機的看板娘<span class="opn">酒狐</span>輪流開槍，先把對方 4 條命打光的贏。</p>
     <ul>
       <li>每輪裝彈前，會先讓你看這輪有幾發實彈、幾發空包彈，再打亂裝進去。</li>
       <li>對自己開槍：如果是空包彈，你可以再開一次。</li>
-      <li>對販賣機開槍：實彈打掉它一條命。開完就換它。</li>
+      <li>對<span class="opn">酒狐</span>開槍：實彈打掉她一條命。開完就換她。</li>
+      <li>每一輪都由你先開槍。</li>
     </ul>
+    <h3>對手</h3>
+    <div class="dsopt" id="dsOpp"><button type="button" data-o="fox">酒狐<small>大正女僕打扮的狐狸娘</small></button><button type="button" data-o="shino">小篠<small>穿制服的黑長髮少女</small></button></div>
     <h3>模式</h3>
     <div class="dsopt" id="dsMode"><button type="button" data-m="1">道具賽<small>每輪雙方各拿 2 個道具</small></button><button type="button" data-m="0">經典<small>只靠運氣和算子彈</small></button></div>
     <h3>押多少</h3>
     <div class="dsopt bets" id="dsBet"></div>
     <p class="dsnote" id="dsNote"></p>
+    <p class="dscredit" id="dsCredit"></p>
     <div class="dsact"><button id="dsGo" class="dsgo" type="button">開打</button><button id="dsNo" class="dsno" type="button">算了</button></div>
   </div>
 </div>
@@ -1484,14 +1490,14 @@ function updArena(dt){if(!arena||!arena.visible)return;const p=AR.rp;
   if(AR.flash>0){AR.flash=Math.max(0,AR.flash-dt*2.2);const f=AR.flash>.55?1:AR.flash>.35?.25:AR.flash>.15?.8:AR.flash;AR.hemi.intensity=.45+f*2.6}}
 function enterArena(){if(!arena)buildArena();AR.hid=[];const keep=new Set([arena,machine,gun,flashS,flashL,points,conf]);
   scene.children.forEach(o=>{if(!keep.has(o)&&o.visible){o.visible=false;AR.hid.push(o)}});
-  AR.m={p:machine.position.clone(),r:machine.rotation.clone(),s:machine.scale.clone()};machine.position.set(0,GY,-1-MFZ*MS);machine.rotation.set(0,0,0);machine.scale.setScalar(MS);
+  AR.m={p:machine.position.clone(),r:machine.rotation.clone(),s:machine.scale.clone()};AR.g=!!girl;machine.position.set(0,GY,AR.g?-1.98:-1-MFZ*MS);for(const k in OPS){const o=OPS[k].o;if(o)o.scene.visible=o===girl}if(girl)girlReset();machine.rotation.set(0,0,0);machine.scale.setScalar(MS);
   AR.bg=scene.background;AR.fog=scene.fog;scene.background=AR.bgC;scene.fog=AR.fogO;AR.fov=camera.fov;camera.fov=44;arena.visible=true;scene.updateMatrixWorld(true);sfx.rain(true)}
 function leaveArena(){if(!AR.m)return;AR.hid.forEach(o=>{o.visible=true});AR.hid=[];machine.position.copy(AR.m.p);machine.rotation.copy(AR.m.r);machine.scale.copy(AR.m.s);AR.m=null;
   scene.background=AR.bg;scene.fog=AR.fog;camera.fov=AR.fov;arena.visible=false;scene.updateMatrixWorld(true);sfx.rain(false)}
 function fadeCut(html,mid){const f=$('#dFade');AR.busy=true;f.innerHTML=html;f.hidden=false;void f.offsetWidth;f.classList.add('on');
-  setTimeout(()=>{mid();setTimeout(()=>{f.classList.remove('on');AR.busy=false;renderAll();setTimeout(()=>{if(!f.classList.contains('on'))f.hidden=true},450)},html?650:120)},reduce.matches?60:html?900:400)}
+  setTimeout(()=>{Promise.resolve(mid()).then(()=>setTimeout(()=>{f.classList.remove('on');AR.busy=false;renderAll();setTimeout(()=>{if(!f.classList.contains('on'))f.hidden=true},450)},html?650:120))},reduce.matches?60:html?900:400)}
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),tw=(d,f,e)=>new Promise(r=>tween(d,f,r,e)),alive=tk=>D===tk&&!D.over;
-function dGeo(){const fwd=new V3(0,0,1).applyQuaternion(machine.quaternion).setY(0).normalize(),side=new V3(fwd.z,0,-fwd.x),M=new V3(0,0,MFZ);machine.localToWorld(M);M.y=0;const F=new V3(0,1.16,MFZ);machine.localToWorld(F);return{fwd,side,M,F,T:new V3(0,0,0)}}
+function dGeo(){const fwd=new V3(0,0,1).applyQuaternion(machine.quaternion).setY(0).normalize(),side=new V3(fwd.z,0,-fwd.x),M=new V3(0,0,MFZ);machine.localToWorld(M);M.y=0;const F=new V3(0,1.16,MFZ);machine.localToWorld(F);if(AR.g&&girl)(GL.b.chest||GL.b.spine).getWorldPosition(F);return{fwd,side,M,F,T:new V3(0,0,0)}}
 function lookPose(pos,target){const o=new THREE.Object3D();o.position.copy(pos);o.lookAt(target);return{pos:pos.clone(),quat:o.quaternion.clone()}}
 function gunRest(){const {fwd,side,T}=dGeo(),p=T.clone().addScaledVector(fwd,-.1);p.y=.046;const o=new THREE.Object3D();o.position.copy(p);o.lookAt(p.clone().add(side));o.rotateZ(Math.PI/2);return{pos:p,quat:o.quaternion.clone()}}
 function buildGun(){const P=pmat(),g=new THREE.Group(),envm=(o,i)=>ENV?Object.assign(o,{envMap:ENV,envMapIntensity:i}):o;
@@ -1554,13 +1560,169 @@ function hurtFlash(){const h=$('#hurt');h.hidden=false;h.classList.remove('on');
 function eject(live){const s=buildShell(live),p=gun.localToWorld(gun.userData.port.clone());s.position.copy(p);s.rotation.set(Math.PI/2,0,0);s.scale.setScalar(SS);s.traverse(o=>{if(o.isMesh)o.castShadow=true});scene.add(s);D.objs.push(s);
   const {side}=dGeo(),v=side.clone().multiplyScalar(.7+Math.random()*.4);v.y=1.2;D.fly.push({m:s,v,w:new V3(9,0,6)})}
 async function rack(ej){const p=gun.userData.pump;sfx.rack();await tw(.14,e=>{p.position.z=-.07*e});if(ej!=null&&D)eject(ej);await tw(.16,e=>{p.position.z=-.07*(1-e)})}
-function face(ex){drawFace(ex)}
+/* ---- 對手：小篠（VRoid Project 官方 CC0 範例角色「千駄ヶ谷 篠」）---- */
+let girl=null;const GZ=-1.03;
+const OPS={fox:{n:'酒狐',credit:'角色模型：大正女仆酒狐（Yes Steve Model 內建模型；模型 完美冻结、動畫 星屑海螺等，CC BY-NC-SA 4.0）'},
+  shino:{n:'小篠',credit:'角色模型：VRoid Project「千駄ヶ谷 篠」（CC0）'}};
+let OPK=(()=>{try{return localStorage.getItem('sisile-opp')==='shino'?'shino':'fox'}catch(e){return 'fox'}})(),OPN=OPS[OPK].n;
+const GL={p:null,t:0,mode:'idle',lean:0,hit:0,reach:null,ex:{},exT:{fun:.12},blinkT:2.5,blink:0,hr:new V3(),hl:new V3(),grip:.3};
+const GEX={idle:{fun:.12},think:{sorrow:.2},smug:{fun:1},scared:{sorrow:.7,o:.45},hurt:{angry:.45,sorrow:.85},win:{joy:1},lose:{sorrow:1}};
+const GP={idle:{r:[.16,.97,-.04],rp:[1,-.2,.7],l:[-.19,.9,-.05],lp:[-.2,-.3,1],lean:.04},
+  think:{r:[.03,1.33,-.15],rp:[.3,-1,0],l:[.06,1.08,-.13],lp:[-.6,-1,.2],lean:.06},
+  guard:{r:[.09,1.3,-.25],rp:[.6,-1,.3],l:[-.09,1.3,-.25],lp:[-.6,-1,.3],lean:-.1},
+  win:{r:[.22,1.76,-.06],rp:[1,0,.4],l:[-.22,1.76,-.06],lp:[-1,0,.4],lean:-.06},
+  lose:{r:[.1,.82,-.2],rp:[.4,-.3,1],l:[-.1,.82,-.2],lp:[-.4,-.3,1],lean:.45}};
+function addScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+function bindRig(o){girl=o;if(!o)return;const r=o.rig;GL.b=r.b;if(!o.fox){GL.f=r.f;GL.a=r.a;GL.c=r.c;GL.look=r.look}}
+function selectOpp(k){if(!OPS[k]||D)return;OPK=k;OPN=OPS[k].n;try{localStorage.setItem('sisile-opp',k)}catch(e){}
+  document.querySelectorAll('.opn').forEach(e=>{e.textContent=OPN});const c=$('#dsCredit');if(c)c.textContent=OPS[k].credit;bindRig(OPS[k].o||null)}
+function loadGirl(){const k=OPK,O=OPS[k];if(!O.p)O.p=(k==='fox'?loadFox():loadVrm()).then(o=>{O.o=o;return o}).catch(e=>{console.warn(`對手模型（${O.n}）沒有載入，改由販賣機出戰`,e);return null});
+  return O.p.then(o=>{if(OPK===k)bindRig(o);else if(OPS[OPK].o)bindRig(OPS[OPK].o);return !!o})}
+function loadVrm(){return (THREE.GLTFLoader?Promise.resolve():addScript('vendor/GLTFLoader.js'))
+  .then(()=>window.THREE_VRM||addScript('vendor/three-vrm.min.js'))
+  .then(()=>new Promise((ok,no)=>new THREE.GLTFLoader().load('models/shino.vrm',ok,undefined,no)))
+  .then(g=>THREE_VRM.VRM.from(g)).then(setupGirl)}
+function gWorld(x,y,z){return girl.scene.localToWorld(new V3(x,y,z))}
+function setupGirl(v){const s=v.scene;s.rotation.y=Math.PI;s.position.set(0,GY,GZ);s.visible=false;s.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false}});
+  if(!arena)buildArena();arena.add(s);const H=v.humanoid;GL.b={};
+  ['hips','spine','chest','upperChest','neck','head','rightUpperArm','rightLowerArm','rightHand','leftUpperArm','leftLowerArm','leftHand'].forEach(n=>{GL.b[n]=H.getBoneNode(n)});
+  GL.f={right:[],left:[]};['Index','Middle','Ring','Little'].forEach(f=>['Proximal','Intermediate','Distal'].forEach(k=>{for(const sd of ['right','left']){const o=H.getBoneNode(sd+f+k);if(o)GL.f[sd].push(o)}}));
+  s.updateMatrixWorld(true);const wp=n=>GL.b[n].getWorldPosition(new V3());GL.a=wp('rightUpperArm').distanceTo(wp('rightLowerArm'));GL.c=wp('rightLowerArm').distanceTo(wp('rightHand'));
+  GL.look=new THREE.Object3D();arena.add(GL.look);v.lookAt.target=GL.look;v.rig={b:GL.b,f:GL.f,a:GL.a,c:GL.c,look:GL.look};return v}
+/* ---- 對手：酒狐（Yes Steve Model 內建「大正女仆酒狐」，CC BY-NC-SA 4.0，作者見 models/README.md）---- */
+const FK=.0385,FP={idle:{r:[1.5,17.6,-4.4],rp:[1,-.3,.8],l:[-1.5,17.6,-4.4],lp:[-1,-.3,.8],lean:.04},
+  think:{r:[1.2,30.6,-5.4],rp:[.4,-1,0],l:[-.8,21.6,-5],lp:[-.8,-1,.2],lean:.06},
+  guard:{r:[1.9,29.4,-7],rp:[.7,-1,.3],l:[-1.9,29.4,-7],lp:[-.7,-1,.3],lean:-.1},
+  win:{r:[6.6,40.5,-1.6],rp:[1,0,.4],l:[-6.6,40.5,-1.6],lp:[-1,0,.4],lean:-.06},
+  lose:{r:[3.4,21.2,-8.6],rp:[1,-.2,.6],l:[-3.4,21.2,-8.6],lp:[-1,-.2,.6],lean:.16}};
+const FEX={idle:{m:'smile2'},think:{e:1},smug:{m:'smile',lid:.6},scared:{m:'surprise',ear:.6},hurt:{e:6,ear:1},win:{m:'smile',lid:0},lose:{e:7,lid:.55,ear:1}};
+function buildBB(J,k){const D=Math.PI/180,root=new THREE.Group(),inner=new THREE.Group(),bones={},objs=[];inner.scale.setScalar(k);root.add(inner);
+  const img=new Image(),tex=new THREE.Texture(img);img.onload=()=>{tex.needsUpdate=true};img.src=J.tex;
+  tex.magFilter=THREE.NearestFilter;tex.minFilter=THREE.LinearMipmapLinearFilter;tex.encoding=THREE.sRGBEncoding;
+  const mat=new THREE.MeshLambertMaterial({map:tex,alphaTest:.5,side:THREE.DoubleSide}),[pw,ph]=J.res,K=['e','w','u','d','s','n'];
+  J.bones.forEach(b=>{const g=new THREE.Group(),po=b.p<0?[0,0,0]:J.bones[b.p].o;g.position.set(b.o[0]-po[0],b.o[1]-po[1],b.o[2]-po[2]);g.rotation.order='ZYX';
+    if(b.r)g.rotation.set(b.r[0]*D,b.r[1]*D,b.r[2]*D);g.userData.e0=g.rotation.clone();g.userData.q0=g.quaternion.clone();g.userData.p0=g.position.clone();
+    (b.p<0?inner:objs[b.p]).add(g);objs.push(g);if(!bones[b.n])bones[b.n]=g});
+  J.cubes.forEach(c=>{const bo=J.bones[c.b].o,i=c.i||0,f=c.f,t=c.t,geo=new THREE.BoxGeometry(Math.max(t[0]-f[0]+2*i,.001),Math.max(t[1]-f[1]+2*i,.001),Math.max(t[2]-f[2]+2*i,.001)),uv=geo.attributes.uv;
+    K.forEach((key,fi)=>{const q=c.u[key];if(!q){for(let v=0;v<4;v++)uv.setXY(fi*4+v,0,0);return}
+      const a=[[q[0]/pw,1-q[1]/ph],[q[2]/pw,1-q[1]/ph],[q[0]/pw,1-q[3]/ph],[q[2]/pw,1-q[3]/ph]];
+      for(let r=q[4]||0;r>0;r-=90){const x=a[0];a[0]=a[2];a[2]=a[3];a[3]=a[1];a[1]=x}a.forEach((p,v)=>uv.setXY(fi*4+v,p[0],p[1]))});
+    const m=new THREE.Mesh(geo,mat),cx=(f[0]+t[0])/2,cy=(f[1]+t[1])/2,cz=(f[2]+t[2])/2;m.castShadow=true;m.frustumCulled=false;
+    if(c.r){const pv=new THREE.Group();pv.rotation.order='ZYX';pv.position.set(c.o[0]-bo[0],c.o[1]-bo[1],c.o[2]-bo[2]);pv.rotation.set(c.r[0]*D,c.r[1]*D,c.r[2]*D);m.position.set(cx-c.o[0],cy-c.o[1],cz-c.o[2]);pv.add(m);objs[c.b].add(pv)}
+    else{m.position.set(cx-bo[0],cy-bo[1],cz-bo[2]);objs[c.b].add(m)}});
+  return {root,bones}}
+function loadFox(){return fetch('models/winefox.json').then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(setupFox)}
+function setupFox(J){const M=buildBB(J,FK),s=M.root,B=M.bones;s.rotation.y=Math.PI;s.position.set(0,GY,GZ);s.visible=false;if(!arena)buildArena();arena.add(s);
+  const o={fox:true,scene:s,B,cur:null,lid:1,ear:0,tw:0,twT:3,rig:{b:{spine:B.UpBody,chest:B.UpperBody,head:B.Head,rightUpperArm:B.RightArm,rightLowerArm:B.RightForeArm,rightHand:B.RightHand,leftUpperArm:B.LeftArm,leftLowerArm:B.LeftForeArm,leftHand:B.LeftHand}}};
+  for(const sd of ['right','left']){const U=o.rig.b[sd+'UpperArm'],L=o.rig.b[sd+'LowerArm'],e=o.rig.b[sd+'Hand'].position.clone().add(new V3(0,-.3,0));
+    o[sd]={U,L,rU:L.position.clone().normalize(),rL:e.clone().normalize(),a:L.position.length()*FK,c:e.length()*FK}}
+  foxExp(o,'idle');return o}
+function foxExp(o,f){const B=o.B,x=FEX[f]||FEX.idle,n=x.e||0;o.cur=f;B.Expression.scale.setScalar(n?1:0);B.Mouth.scale.setScalar(n?0:1);
+  for(let i=1;i<=7;i++){const g=B['Expression_'+i];if(!g)continue;g.position.z=g.userData.p0.z-(i===n?1:0);if(i===5||i===7)g.scale.setScalar(i===n?1:0)}
+  ['chill','surprise','smile','smile2'].forEach(k=>{const g=B['Mouth_'+k];if(g)g.position.z=g.userData.p0.z-(k===x.m?1:0)})}
+function fW(p){return girl.scene.localToWorld(new V3(p[0]*FK,p[1]*FK,p[2]*FK))}
+const _ee=new THREE.Euler();function earQ(g,back,out){if(!g)return;g.quaternion.setFromEuler(_ee.set(back,0,out)).multiply(g.userData.q0)}
+function rotE(g,x,y,z){if(!g)return;const e=g.userData.e0;g.rotation.set(e.x+x,e.y+y,e.z+z)}
+function ikFox(ch,tw,pole){const s=girl.scene,U=ch.U,L=ch.L,a=ch.a,c=ch.c,cl=THREE.MathUtils.clamp;
+  const S=U.getWorldPosition(new V3()),dv=tw.clone().sub(S),d=cl(dv.length(),.02,a+c-.001),dir=dv.lengthSq()>1e-8?dv.normalize():new V3(0,-1,0);
+  const ca=cl((a*a+d*d-c*c)/(2*a*d),-1,1),al=a*ca,h=Math.sqrt(Math.max(0,a*a-al*al)),pw=new V3(...pole).applyQuaternion(s.quaternion);
+  const pn=pw.addScaledVector(dir,-pw.dot(dir));if(pn.lengthSq()<1e-6)pn.set(0,-1,0);pn.normalize();
+  const E=S.clone().addScaledVector(dir,al).addScaledVector(pn,h),T=S.clone().addScaledVector(dir,d);
+  U.quaternion.setFromUnitVectors(ch.rU,E.clone().sub(S).normalize().applyQuaternion(U.parent.getWorldQuaternion(new QT()).invert()));U.updateMatrixWorld(true);
+  L.quaternion.setFromUnitVectors(ch.rL,T.sub(E).normalize().applyQuaternion(U.getWorldQuaternion(new QT()).invert()));L.updateMatrixWorld(true)}
+function updFox(dt){const o=girl,B=o.B,t=GL.t,k=1-Math.exp(-dt*8),s=o.scene,P=FP[GL.mode]||FP.idle,rm=reduce.matches,cl=THREE.MathUtils.clamp,x=FEX[GL.fx]||FEX.idle;
+  if(o.cur!==GL.fx)foxExp(o,GL.fx);
+  const lt=GL.mode==='reach'?.75:GL.mode==='hold'?.1:P.lean;GL.lean+=(lt-GL.lean)*k;GL.hit=Math.max(0,GL.hit-dt*1.8);
+  const br=rm?0:Math.sin(t*1.7)*.02,lean=GL.lean-GL.hit*.45;
+  rotE(B.UpBody,-lean*.7-br,rm?0:Math.sin(t*.6)*.05,0);rotE(B.UpperBody,-lean*.3+br,0,0);
+  const C=camera.position,LT=GL.mode==='think'?C.clone().add(new V3(-1,1.4,0)):GL.mode==='lose'?C.clone().add(new V3(0,-1.5,0)):C;s.updateMatrixWorld(true);
+  const d=s.worldToLocal(LT.clone()).sub(s.worldToLocal(B.Head.getWorldPosition(new V3())));
+  const hy=cl(Math.atan2(-d.x,-d.z),-.7,.7)*.75,hp=cl(Math.atan2(d.y,Math.hypot(d.x,d.z)),-.6,.5)*.75+lean*.85+GL.hit*.4;
+  rotE(B.Head,hp,hy,GL.mode==='think'?.16:0);
+  const sp=GL.mode==='win'?3.2:GL.mode==='scared'||GL.mode==='guard'?2.2:1.2,sw=rm?0:1;
+  rotE(B.Tail,Math.sin(t*sp*.8)*.1*sw-(x.ear||0)*.25,Math.sin(t*sp)*.32*sw,0);rotE(B.Tail2,0,Math.sin(t*sp-.7)*.26*sw,0);rotE(B.Tail3,0,Math.sin(t*sp-1.4)*.2*sw,0);rotE(B.Tail4,0,Math.sin(t*sp-2.1)*.15*sw,0);
+  rotE(B.LongHair,lean*.5+Math.sin(t*1.3)*.03*sw,0,0);
+  o.twT-=dt;if(o.twT<=0){o.tw=1;o.twT=2.5+Math.random()*4}o.tw=Math.max(0,o.tw-dt*5);const twa=rm?0:Math.sin(Math.PI*o.tw)*.35;
+  o.ear+=((x.ear||0)-o.ear)*k;if(B.Ear)B.Ear.position.y=B.Ear.userData.p0.y-.7*o.ear;earQ(B.Left_ear,.95*o.ear,twa);earQ(B.Right_ear,.95*o.ear,-twa);
+  let tr,tl,pr=P.rp,pl=P.lp;
+  if(GL.mode==='hold'&&gun){tr=gun.localToWorld(new V3(0,-.04,-.085));tl=gun.userData.pump.localToWorld(new V3(0,-.03,0));pr=[.7,-1,.5];pl=[-.6,-1,.2]}
+  else if(GL.mode==='reach'&&GL.reach){tr=GL.reach.clone();tr.y+=.05;tl=fW(FP.idle.l);pr=[.5,-1,.7];pl=FP.idle.lp}
+  else{tr=fW(P.r);tl=fW(P.l);if(GL.mode==='win'&&!rm){tr.x+=Math.sin(t*9)*.04;tl.x-=Math.sin(t*9)*.04}}
+  const kk=GL.mode==='hold'?1-Math.exp(-dt*18):k;GL.hr.lerp(tr,kk);GL.hl.lerp(tl,kk);s.updateMatrixWorld(true);
+  ikFox(o.right,GL.hr,pr);ikFox(o.left,GL.hl,pl);
+  GL.blinkT-=dt;if(GL.blinkT<=0){GL.blink=.14;GL.blinkT=2.2+Math.random()*3}if(GL.blink>0)GL.blink-=dt;
+  const lt2=x.lid!=null?x.lid:1;o.lid+=(lt2-o.lid)*k;const lid=GL.blink>0&&lt2>0&&!rm?0:o.lid;if(B.RightEyelid)B.RightEyelid.scale.y=lid;if(B.LeftEyelid)B.LeftEyelid.scale.y=lid}
+
+function girlReset(){if(!girl)return;GL.mode='idle';GL.fx='idle';GL.hit=0;GL.lean=0;GL.exT=GEX.idle;girl.scene.updateMatrixWorld(true);GL.hr.copy(girl.fox?fW(FP.idle.r):gWorld(...GP.idle.r));GL.hl.copy(girl.fox?fW(FP.idle.l):gWorld(...GP.idle.l))}
+function girlFace(ex){GL.fx=ex;GL.exT=GEX[ex]||GEX.idle;if(ex==='hurt')GL.hit=1;if(GL.mode==='hold'||GL.mode==='reach')return;
+  GL.mode=ex==='think'?'think':ex==='scared'||ex==='hurt'?'guard':ex==='win'?'win':ex==='lose'?'lose':'idle'}
+const _gq=new QT();
+function ikArm(sd,tw,pole){const b=GL.b,U=b[sd+'UpperArm'],L=b[sd+'LowerArm'],s=girl.scene,r0=new V3(sd==='right'?1:-1,0,0),a=GL.a,c=GL.c;
+  const S=s.worldToLocal(U.getWorldPosition(new V3())),dv=s.worldToLocal(tw.clone()).sub(S),d=THREE.MathUtils.clamp(dv.length(),.04,a+c-.002),dir=dv.lengthSq()>1e-8?dv.normalize():new V3(0,-1,0);
+  const ca=THREE.MathUtils.clamp((a*a+d*d-c*c)/(2*a*d),-1,1),al=a*ca,h=Math.sqrt(Math.max(0,a*a-al*al));
+  const pn=pole.clone().addScaledVector(dir,-pole.dot(dir));if(pn.lengthSq()<1e-6)pn.set(0,-1,0);pn.normalize();
+  const E=S.clone().addScaledVector(dir,al).addScaledVector(pn,h),Tc=S.clone().addScaledVector(dir,d);
+  const qU=new QT().setFromUnitVectors(r0,E.clone().sub(S).normalize()),qL=new QT().setFromUnitVectors(r0,Tc.sub(E).normalize());
+  _gq.copy(s.quaternion).invert().multiply(U.parent.getWorldQuaternion(new QT()));U.quaternion.copy(_gq.invert().multiply(qU));L.quaternion.copy(qU.clone().invert().multiply(qL));U.updateMatrixWorld(true)}
+function updGirl(dt){if(!girl||!AR.g||!arena||!arena.visible)return;GL.t+=dt;if(girl.fox)return updFox(dt);const b=GL.b,t=GL.t,k=1-Math.exp(-dt*8),s=girl.scene,P=GP[GL.mode]||GP.idle,cl=THREE.MathUtils.clamp;
+  for(const n in b)if(b[n])b[n].quaternion.set(0,0,0,1);
+  const lt=GL.mode==='reach'?.8:GL.mode==='hold'?.12:P.lean;GL.lean+=(lt-GL.lean)*k;GL.hit=Math.max(0,GL.hit-dt*1.8);
+  const br=reduce.matches?0:Math.sin(t*1.7)*.018,lean=GL.lean-GL.hit*.5;
+  b.spine.rotation.set(-lean*.5-br,reduce.matches?0:Math.sin(t*.6)*.04,0);if(b.chest)b.chest.rotation.set(-lean*.3+br,0,0);if(b.upperChest)b.upperChest.rotation.set(-lean*.2,0,0);
+  b.hips.rotation.set(0,0,reduce.matches?0:Math.sin(t*.8)*.02);
+  const C=camera.position;GL.look.position.copy(GL.mode==='think'?C.clone().add(new V3(-1,1.4,0)):GL.mode==='lose'?new V3(0,-.6,0):C);
+  s.updateMatrixWorld(true);const d=s.worldToLocal(GL.look.position.clone()).sub(s.worldToLocal(b.head.getWorldPosition(new V3())));
+  const hy=cl(Math.atan2(-d.x,-d.z),-.6,.6)*.5,hp=cl(Math.atan2(d.y,Math.hypot(d.x,d.z)),-.5,.4)*.5+(GL.mode==='lose'?-.4:0)+GL.hit*.35,tz=GL.mode==='think'?.12:0;
+  b.neck.rotation.set(hp*.5,hy*.5,tz);b.head.rotation.set(hp*.5,hy*.5,tz);s.updateMatrixWorld(true);
+  let tr,tl,pr=P.rp,pl=P.lp;
+  if(GL.mode==='hold'&&gun){tr=gun.localToWorld(new V3(0,-.04,-.085));tl=gun.userData.pump.localToWorld(new V3(0,-.03,0));pr=[.7,-1,.5];pl=[-.6,-1,.2]}
+  else if(GL.mode==='reach'&&GL.reach){tr=GL.reach.clone();tr.y+=.06;tl=gWorld(...GP.idle.l);pr=[.5,-1,.7];pl=GP.idle.lp}
+  else{tr=gWorld(...P.r);tl=gWorld(...P.l);if(GL.mode==='win'&&!reduce.matches){tr.x+=Math.sin(t*9)*.05;tl.x-=Math.sin(t*9)*.05}}
+  const kk=GL.mode==='hold'?1-Math.exp(-dt*18):k;GL.hr.lerp(tr,kk);GL.hl.lerp(tl,kk);
+  ikArm('right',GL.hr,new V3(...pr));ikArm('left',GL.hl,new V3(...pl));
+  GL.grip+=((GL.mode==='hold'?1:GL.mode==='win'?.05:GL.mode==='reach'?.15:.4)-GL.grip)*k;
+  GL.f.right.forEach(o=>o.rotation.set(0,0,-GL.grip*1.05));GL.f.left.forEach(o=>o.rotation.set(0,0,GL.grip*1.05));
+  const bp=girl.blendShapeProxy;for(const n of ['joy','angry','sorrow','fun','o']){const v=GL.ex[n]||0;GL.ex[n]=v+((GL.exT[n]||0)-v)*k;bp.setValue(n,GL.ex[n])}
+  GL.blinkT-=dt;if(GL.blinkT<=0){GL.blink=.14;GL.blinkT=2.2+Math.random()*3}if(GL.blink>0)GL.blink-=dt;
+  bp.setValue('blink',GL.exT.joy||GL.mode==='lose'||reduce.matches?0:GL.blink>0?Math.sin(Math.PI*GL.blink/.14):0);girl.update(dt)}
+/* ---- 子彈、道具的出場動畫 ---- */
+const FX={};
+function glowTex(){return FX.gt||(FX.gt=ctex(textCanvas(64,64,(g,w,h)=>{const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.45,'rgba(255,255,255,.5)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,w,h)})))}
+function shellDrop(s,to,delay,live){s.position.copy(to);s.visible=false;const tk=D;
+  setTimeout(()=>{if(D!==tk)return;s.visible=true;const y0=.85+Math.random()*.25,sp=(Math.random()<.5?-1:1)*(10+Math.random()*8),rz=(Math.random()-.5)*.9;
+    if(reduce.matches){s.position.copy(to);return}
+    tween(.42,e=>{s.position.y=y0+(to.y-y0)*e*e;s.rotation.set(0,sp*(1-e),rz*(1-e))},()=>{s.rotation.set(0,0,0);sfx.load();
+      const gm=new THREE.Mesh(new THREE.PlaneGeometry(.2,.2),new THREE.MeshBasicMaterial({map:glowTex(),color:col(live?'#ff3b3b':'#6fb0ff'),transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));
+      gm.rotation.x=-Math.PI/2;gm.position.set(to.x,.003,to.z);scene.add(gm);D.objs.push(gm);s.userData.glow=gm;tween(.3,e=>{gm.material.opacity=.95*e});
+      tween(.24,e=>{s.position.y=to.y+Math.sin(Math.PI*e)*.05;s.rotation.z=Math.sin(Math.PI*e)*.18},()=>{s.position.y=to.y;s.rotation.z=0},e=>e)},e=>e)},delay)}
+async function shuffleRow(row){const tk=D;row.forEach(s=>{const gm=s.userData.glow;if(gm){const o=gm.material.opacity;tween(.25,e=>{gm.material.opacity=o*(1-e)},()=>scene.remove(gm))}});
+  const P=row.map(s=>s.position.clone());
+  for(let pass=0;pass<2;pass++){const perm=shuffle(row.map((_,i)=>i)),from=row.map(s=>s.position.clone());sfx.slide();
+    row.forEach((s,i)=>{const to=P[perm[i]],f=from[i],sp=(Math.random()<.5?-1:1)*Math.PI*2;tween(.36,e=>{s.position.lerpVectors(f,to,e);s.position.y=f.y+Math.sin(Math.PI*e)*.11;s.rotation.y=sp*e},()=>{s.rotation.y=0},e=>e*e*(3-2*e))});
+    await wait(430);if(D!==tk)return}}
+function dealSrc(){return machine.localToWorld(new V3(0,1.62,MFZ+.1))}
+function landFx(p,ring){if(reduce.matches)return;if(ring!==false){if(!FX.rg)FX.rg=new THREE.RingGeometry(.03,.045,32);const r=new THREE.Mesh(FX.rg,new THREE.MeshBasicMaterial({color:col('#ffd84d'),transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
+    r.rotation.x=-Math.PI/2;r.position.set(p.x,.005,p.z);scene.add(r);tween(.5,e=>{r.scale.setScalar(1+e*3.4);r.material.opacity=.9*(1-e)},()=>{scene.remove(r);r.material.dispose()},e=>e)}
+  for(let i=0;i<12;i++)spawn(p.clone().add(new V3(0,.04,0)),new V3((Math.random()-.5)*1.3,.5+Math.random()*1,(Math.random()-.5)*1.3),Math.random()<.5?col('#ffd84d'):col('#fff3b0'))}
+function flyItem(m,from,to,dur){const sc=m.userData.ds,p0=from.clone(),h=Math.max(p0.y,to.y)+.36,sp=(Math.random()<.5?-1:1)*Math.PI*4;m.visible=true;m.userData.fly=1;
+  if(reduce.matches){m.position.copy(to);m.scale.setScalar(sc);m.userData.fly=0;return}
+  tween(dur||.62,e=>{const u=1-e;m.position.set(p0.x*u+to.x*e,u*u*p0.y+2*u*e*h+e*e*to.y,p0.z*u+to.z*e);m.rotation.set(Math.sin(Math.PI*e)*.7,sp*u,0);m.scale.setScalar(Math.max(.001,sc*(.4+.6*e)))},
+    ()=>{m.userData.fly=0;m.position.copy(to);m.rotation.set(0,0,0);landFx(to);sfx.tick();tween(.3,e=>{const q=Math.sin(Math.PI*e);m.scale.set(sc*(1+.28*q),sc*(1-.32*q),sc*(1+.28*q))},()=>m.scale.setScalar(sc),e=>e)},e=>e)}
+function dMakeItem(id){const m=MODELS[id]();m.userData.ds=.09/(m.userData.r||.1);m.traverse(o=>{if(o.isMesh)o.castShadow=true});m.scale.setScalar(.001);m.visible=false;scene.add(m);return m}
+async function dDeal(list){const tk=D,src=dealSrc(),news=[[],[]];
+  list.forEach(([s,id])=>{D.inv[s].push(id);const m=dMakeItem(id);D.io[s].push(m);news[s].push(m)});dRelayout(0,news[0]);dRelayout(1,news[1]);renderDuel();
+  if(!reduce.matches){landFx(src,false);sfx.coin(1)}
+  const order=[];for(let i=0;i<Math.max(news[0].length,news[1].length);i++){if(news[0][i])order.push([0,news[0][i]]);if(news[1][i])order.push([1,news[1][i]])}
+  for(const [s,m] of order){const n=D.io[s].length,i=D.io[s].indexOf(m);if(i>=0)flyItem(m,src,itemPos(s,i,n));await wait(170);if(D!==tk)return}
+  await wait(650)}
+function dItemMove(from,j,to){const id=D.inv[from].splice(j,1)[0],m=D.io[from].splice(j,1)[0];D.inv[to].push(id);if(m){D.io[to].push(m);dRelayout(from);dRelayout(to,[m]);const n=D.io[to].length;flyItem(m,m.position.clone(),itemPos(to,n-1,n),.55)}return id}
+function girlGunPose(self,C){const sh=GL.b.rightUpperArm.getWorldPosition(new V3()),hd=GL.b.head.getWorldPosition(new V3());
+  return self?lookPose(hd.clone().add(new V3(.04,-.36,.6)),hd.clone().add(new V3(0,-.07,.06))):lookPose(sh.clone().add(new V3(.02,-.08,.3)),C)}
+function face(ex){if(AR.g)girlFace(ex);else drawFace(ex)}
 function dMsg(html){$('#dMsg').innerHTML=`<span>${html}</span>`}
-function itemPos(s,i,n){const g=dGeo(),p=g.T.clone().addScaledVector(g.fwd,s?-.56:.36).addScaledVector(g.side,(i-(n-1)/2)*.17);p.y=0;return p}
-function dRelayout(s,fresh){const L=D.io[s],n=L.length,{fwd}=dGeo(),yaw=Math.atan2(fwd.x,fwd.z);
-  L.forEach((m,i)=>{const to=itemPos(s,i,n),from=m.position.clone(),sc=m.userData.ds;if(m===fresh){m.position.copy(to);m.rotation.y=yaw;tween(.4,e=>m.scale.setScalar(Math.max(.001,sc*(1+2.2*Math.pow(e-1,3)+1.2*Math.pow(e-1,2)))),null,e=>e)}else tween(.35,e=>m.position.lerpVectors(from,to,e))})}
-function dItemAdd(s,id){const m=MODELS[id]();m.userData.ds=.09/(m.userData.r||.1);m.traverse(o=>{if(o.isMesh)o.castShadow=true});m.scale.setScalar(.001);scene.add(m);D.io[s].push(m);dRelayout(s,m)}
-function dItemGone(s,idx){const m=D.io[s].splice(idx,1)[0];if(m){const s0=m.scale.x,p0=m.position.clone();tween(.45,e=>{m.position.set(p0.x,p0.y+.22*e,p0.z);m.rotation.y+=.25;m.scale.setScalar(Math.max(.001,s0*(1-e*e)))},()=>scene.remove(m))}dRelayout(s)}
+function itemPos(s,i,n){const g=dGeo(),p=g.T.clone().addScaledVector(g.fwd,s?-.6:.36).addScaledVector(g.side,(i-(n-1)/2)*(s?.155:.17));p.y=0;return p}
+function dRelayout(s,skip){const L=D.io[s],n=L.length;L.forEach((m,i)=>{if((skip&&skip.includes(m))||m.userData.fly)return;const to=itemPos(s,i,n),from=m.position.clone();tween(.35,e=>m.position.lerpVectors(from,to,e))})}
+function dItemGone(s,idx){const m=D.io[s].splice(idx,1)[0];if(m){const s0=m.scale.x,p0=m.position.clone();tween(.45,e=>{m.position.set(p0.x,p0.y+.22*e,p0.z);m.rotation.y+=.25;m.scale.setScalar(Math.max(.001,s0*(1-e*e)))},()=>{scene.remove(m);landFx(m.position,false)})}dRelayout(s)}
 function dClear(){if(!D)return;D.objs.forEach(o=>scene.remove(o));D.fly.forEach(f=>scene.remove(f.m));D.io.forEach(L=>L.forEach(m=>scene.remove(m)));D.objs=[];D.fly=[];D.io=[[],[]]}
 function dCan(w,id){if(id==='drink')return D.hp[w]<D.max;if(id==='cat')return !D.shield[w];if(id==='dbl')return !D.dbl;if(id==='hand')return D.inv[1-w].length>0;if(id==='tip')return w===1||D.pKnow==null;return true}
 const THUMB={};
@@ -1581,72 +1743,73 @@ function renderDuel(){if(!D)return;const hp=s=>'<i class="hh on">♥</i>'.repeat
   $('#dShells').innerHTML=`<span>槍裡還有 <b>${D.mag.length}</b> 發：實彈 <b class="lv">${L}</b>、空包彈 <b class="bk">${D.mag.length-L}</b>${D.dbl?'　<em class="ddbl">雙倍中</em>':''}</span><span class="dlog" aria-label="打過的子彈">${D.fired.map(x=>`<i class="${x?'lv':''}" title="${x?'實彈':'空包彈'}"></i>`).join('')}</span>`;
   $('#dSelf').disabled=$('#dOpp').disabled=!my||D.steal||!D.mag.length;$('#dBet').textContent=fmt(D.bet)}
 function openSetup(){if(D||AR.busy||work||inFlight)return;if(cur&&(!cur.inHand||cur.autoS||cur.flaps.some(f=>f.auto))){toastMsg('等手上這張動作完再來');return}
-  auto=false;clearTimeout(autoT);audioInit();renderSetup();$('#duelSetup').hidden=false;$('#dsGo').focus()}
+  loadGirl();auto=false;clearTimeout(autoT);audioInit();renderSetup();$('#duelSetup').hidden=false;$('#dsGo').focus()}
 function closeSetup(){$('#duelSetup').hidden=true}
 function renderSetup(){const c=S.credits,all=Math.floor(c),opts=[10,100,1000,10000].filter(v=>v<all);if(!(DS.bet>=1&&DS.bet<=all))DS.bet=Math.min(10,all);
   $('#dsBet').innerHTML=opts.map(v=>`<button type="button" data-b="${v}" aria-pressed="${DS.bet===v}">${fmt(v)}</button>`).join('')+(all>=1?`<button type="button" data-b="${all}" aria-pressed="${DS.bet===all}">全押 ${fmt(all)}</button>`:'');
   document.querySelectorAll('#dsMode [data-m]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===(DS.items?'1':'0'))));
+  document.querySelectorAll('#dsOpp [data-o]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.o===OPK)));
   const ok=DS.bet>=1&&c>=DS.bet;$('#dsGo').disabled=!ok;$('#dsGo').textContent=ok?`開打：押 ${fmt(DS.bet)}，贏了拿 ${fmt(DS.bet*2)}`:'籌碼不夠';
   $('#dsNote').textContent=ok?'輸了賭金就沒了。籌碼都是虛擬的。':'至少要有 $1 才能玩。'}
 function duelStart(bet,items){bet=Math.floor(bet);if(D||AR.busy||work||!(bet>=1)||S.credits<bet)return;closeSetup();auto=false;clearTimeout(autoT);audioInit();
   S.credits=r2(S.credits-bet);S.duelBet=bet;pushBal();save();
   if(!gun){gun=buildGun();scene.add(gun);gun.visible=false;buildFace();buildFlash()}itemThumbs();openDrawer(false);$('#hint').hidden=true;
-  fadeCut(`<b>生死決鬥</b><span>賭金 ${fmt(bet)}</span>`,()=>{enterArena();gun.visible=true;
-    document.body.classList.add('duel-on');$('#duel').hidden=false;$('#dEnd').hidden=true;faceM.visible=true;faceM.material.opacity=1;
+  const gp=loadGirl();fadeCut(`<b>生死決鬥</b><span>賭金 ${fmt(bet)}</span>${girl?'':'<small>對手準備中…</small>'}`,()=>Promise.race([gp,wait(15000)]).then(()=>{enterArena();gun.visible=true;
+    document.body.classList.add('duel-on');$('#duel').hidden=false;$('#dEnd').hidden=true;faceM.visible=!AR.g;faceM.material.opacity=1;
     duelBegin(bet,items);duelMix=1;fit();renderAll();
-    const ry=gun.position.y;gun.position.y=ry+.8;setTimeout(()=>tween(.45,e=>{gun.position.y=ry+.8*(1-e)*(1-e)},()=>sfx.thud(true)),550);AR.flash=1;sfx.thunder()})}
+    const ry=gun.position.y;gun.position.y=ry+.8;setTimeout(()=>tween(.45,e=>{gun.position.y=ry+.8*(1-e)*(1-e)},()=>sfx.thud(true)),550);AR.flash=1;sfx.thunder()}))}
 function duelBegin(bet,items){D={bet,items,hp:[DMAX,DMAX],max:DMAX,turn:0,mag:[],fired:[],inv:[[],[]],io:[[],[]],dbl:false,shield:[false,false],pKnow:null,aiKnow:null,busy:true,over:false,steal:false,stealIdx:-1,lost:0,round:0,objs:[],fly:[],face:'idle',blinkT:3};
   const r=gunRest();gun.position.copy(r.pos);gun.quaternion.copy(r.quat);gun.userData.pump.position.z=0;
-  drawFace('idle');drawLed();dMsg('販賣機把散彈槍放上桌…');renderDuel();const tk=D;setTimeout(()=>{if(alive(tk))dLoad()},1500)}
-async function dLoad(){const tk=D;if(!alive(tk))return;D.busy=true;D.round++;
+  if(AR.g)girlReset();face('idle');drawLed();dMsg(`${OPN}把散彈槍放上桌…`);renderDuel();const tk=D;setTimeout(()=>{if(alive(tk))dLoad()},1500)}
+async function dLoad(){const tk=D;if(!alive(tk))return;D.busy=true;D.round++;D.turn=0;
   const n=D.round===1?3+rnd(2):2+rnd(7),L=1+rnd(n-1);D.mag=shuffle([...Array(L).fill(true),...Array(n-L).fill(false)]);D.pKnow=null;D.aiKnow=null;
   dMsg(`第 ${D.round} 輪：實彈 <b class="lv">${L}</b> 發、空包彈 <b class="bk">${n-L}</b> 發`);face('idle');renderDuel();
   const {fwd,side,T}=dGeo(),row=[];
-  [...Array(L).fill(true),...Array(n-L).fill(false)].forEach((lv,i)=>{const s=buildShell(lv);s.position.copy(T).addScaledVector(fwd,.15).addScaledVector(side,(i-(n-1)/2)*.1);s.scale.setScalar(.001);s.traverse(o=>{if(o.isMesh)o.castShadow=true});scene.add(s);row.push(s);D.objs.push(s);setTimeout(()=>tween(.25,e=>s.scale.setScalar(Math.max(.001,e*SS))),i*70)});
-  sfx.tick();await wait(2000);if(!alive(tk))return;
-  dMsg('打亂，裝彈…');
+  [...Array(L).fill(true),...Array(n-L).fill(false)].forEach((lv,i)=>{const s=buildShell(lv);s.position.copy(T).addScaledVector(fwd,.15).addScaledVector(side,(i-(n-1)/2)*.1);s.scale.setScalar(SS);s.traverse(o=>{if(o.isMesh)o.castShadow=true});scene.add(s);row.push(s);D.objs.push(s);shellDrop(s,s.position.clone(),i*120,lv)});
+  await wait(n*120+1500);if(!alive(tk))return;
+  dMsg('打亂…');await shuffleRow(row);if(!alive(tk))return;dMsg('裝彈…');
   for(const s of row){const from=s.position.clone(),to=gun.localToWorld(gun.userData.load.clone());
     tween(.32,e=>{s.position.lerpVectors(from,to,e);s.position.y+=Math.sin(Math.PI*e)*.14;s.scale.setScalar(Math.max(.001,(1-.7*e)*SS))},()=>{scene.remove(s);sfx.load()});await wait(150);if(!alive(tk))return}
   await wait(420);if(!alive(tk))return;await rack(null);if(!alive(tk))return;
-  if(D.items){for(const s of [0,1])for(let k=0;k<2;k++)if(D.inv[s].length<8){const id=pick(DITEMS);D.inv[s].push(id);dItemAdd(s,id)}sfx.buy();await wait(550);if(!alive(tk))return}
+  if(D.items){const deal=[];for(const s of [0,1])for(let k=0;k<2;k++)if(D.inv[s].length+deal.filter(x=>x[0]===s).length<8)deal.push([s,pick(DITEMS)]);if(deal.length){dMsg('販賣機吐出道具…');await dDeal(deal);if(!alive(tk))return}}
   D.busy=false;dTurn()}
 function dTurn(){if(!D||D.over)return;renderDuel();
   if(D.turn===0){dMsg(D.pKnow!=null?`輪到你。你知道這一發是<b class="${D.pKnow?'lv':'bk'}">${D.pKnow?'實彈':'空包彈'}</b>`:'輪到你：要對誰開槍？');face('idle')}
-  else{dMsg('輪到販賣機，它在想…');face('think');const tk=D;setTimeout(()=>{if(alive(tk)&&D.turn===1&&!D.busy)aiStep()},1100)}}
+  else{dMsg(`輪到${OPN}，她在想…`);face('think');const tk=D;setTimeout(()=>{if(alive(tk)&&D.turn===1&&!D.busy)aiStep()},1100)}}
 async function dShoot(who,target){if(!D||D.busy||D.over||D.turn!==who||D.steal||!D.mag.length)return;const tk=D;D.busy=true;renderDuel();
   const self=target==='self',victim=self?who:1-who,{fwd,side,F}=dGeo(),C=camDuel.pos,dir=new V3().subVectors(camDuel.look,C).normalize(),right=new V3().crossVectors(dir,new V3(0,1,0)).normalize(),dn=new V3(0,-1,0);
-  const pose=who===0?(self?lookPose(C.clone().addScaledVector(dir,.98).addScaledVector(dn,.06),C):lookPose(C.clone().addScaledVector(dir,1.3).addScaledVector(dn,.3).addScaledVector(right,.2),F))
+  const pose=who===1&&AR.g?girlGunPose(self,C):who===0?(self?lookPose(C.clone().addScaledVector(dir,.98).addScaledVector(dn,.06),C):lookPose(C.clone().addScaledVector(dir,1.3).addScaledVector(dn,.3).addScaledVector(right,.2),F))
     :(self?lookPose(F.clone().addScaledVector(fwd,.72).addScaledVector(side,.2).addScaledVector(dn,.05),F):lookPose(F.clone().addScaledVector(fwd,.62).addScaledVector(dn,.3),C));
-  dMsg(who===0?(self?'你把槍口對準自己…':'你瞄準販賣機…'):(self?'販賣機把槍口對準自己…':'販賣機瞄準你…'));face(who===1?(self?'scared':'smug'):self?'think':'scared');
-  sfx.slide();await new Promise(r=>tweenPose(gun,pose,.55,.12,r));if(!alive(tk))return;
+  dMsg(who===0?(self?'你把槍口對準自己…':`你瞄準${OPN}…`):(self?`${OPN}把槍口對準自己…`:`${OPN}瞄準你…`));face(who===1?(self?'scared':'smug'):self?'think':'scared');
+  if(who===1&&AR.g){GL.mode='hold';await wait(320);if(!alive(tk))return}sfx.slide();await new Promise(r=>tweenPose(gun,pose,.55,.12,r));if(!alive(tk))return;
   await wait(self?950:700);if(!alive(tk))return;
   const live=D.mag.shift(),dmg=live?(D.dbl?2:1):0;D.fired.push(live);D.dbl=false;D.pKnow=null;D.aiKnow=null;
   if(live){fire();if(D.shield[victim]){D.shield[victim]=false;dMsg('砰！是實彈，但被<b>招財金貓</b>擋下了');sfx.win(1)}
-    else{D.hp[victim]=Math.max(0,D.hp[victim]-dmg);if(victim===0){D.lost+=dmg;hurtFlash();face('win')}else{face('hurt');wobble(2.2);sparks(F)}
-      dMsg(victim===0?`砰！實彈，你少了 <b class="lv">${dmg}</b> 條命`:`砰！實彈，販賣機少了 <b class="lv">${dmg}</b> 條命`)}}
-  else{sfx.click();puff(false);dMsg(self?`喀。空包彈，${who===0?'你可以再開一次':'販賣機再開一次'}`:'喀。空包彈，沒事');face(self?(who===1?'smug':'scared'):who===0?'smug':'idle')}
+    else{D.hp[victim]=Math.max(0,D.hp[victim]-dmg);if(victim===0){D.lost+=dmg;hurtFlash();face('win')}else{face('hurt');if(!AR.g)wobble(2.2);sparks(F)}
+      dMsg(victim===0?`砰！實彈，你少了 <b class="lv">${dmg}</b> 條命`:`砰！實彈，${OPN}少了 <b class="lv">${dmg}</b> 條命`)}}
+  else{sfx.click();puff(false);dMsg(self?`喀。空包彈，${who===0?'你可以再開一次':`${OPN}再開一次`}`:'喀。空包彈，沒事');face(self?(who===1?'smug':'scared'):who===0?'smug':'idle')}
   renderDuel();await wait(live?800:600);if(!alive(tk))return;
   await rack(live);if(!alive(tk))return;
-  await new Promise(r=>tweenPose(gun,gunRest(),.45,.1,r));if(!alive(tk))return;
+  if(who===1&&AR.g)GL.mode='idle';await new Promise(r=>tweenPose(gun,gunRest(),.45,.1,r));if(!alive(tk))return;
   if(D.hp[0]<=0||D.hp[1]<=0)return dEnd(D.hp[1]<=0);
   if(!(self&&!live))D.turn=1-who;D.busy=false;
   if(!D.mag.length){await wait(350);if(alive(tk))dLoad()}else dTurn()}
 async function dUse(who,idx){if(!D||D.busy||D.over||D.turn!==who)return;const id=D.inv[who][idx];if(!id||!dCan(who,id))return;
-  if(id==='hand'&&who===0){D.steal=!D.steal;D.stealIdx=idx;dMsg(D.steal?'點販賣機的一個道具，把它拿過來（再點一次大手掌取消）':'輪到你：要對誰開槍？');renderDuel();return}
-  const tk=D;D.busy=true;D.inv[who].splice(idx,1);dItemGone(who,idx);sfx.tick();const nm=who===0?'你':'販賣機',c0=D.mag[0];
+  if(id==='hand'&&who===0){D.steal=!D.steal;D.stealIdx=idx;dMsg(D.steal?`點${OPN}的一個道具，把它拿過來（再點一次大手掌取消）`:'輪到你：要對誰開槍？');renderDuel();return}
+  const tk=D;D.busy=true;if(who===1&&AR.g&&D.io[1][idx]){GL.reach=D.io[1][idx].position.clone();GL.mode='reach';await wait(480);if(!alive(tk))return;setTimeout(()=>{if(GL.mode==='reach')GL.mode='idle'},260)}D.inv[who].splice(idx,1);dItemGone(who,idx);sfx.tick();const nm=who===0?'你':OPN,c0=D.mag[0];
   switch(id){
-    case 'tip':if(who===0){D.pKnow=c0;dMsg(`內線消息：這一發是<b class="${c0?'lv':'bk'}">${c0?'實彈':'空包彈'}</b>`)}else{D.aiKnow=c0;dMsg('販賣機用內線消息偷看了這一發');face('smug')}break;
+    case 'tip':if(who===0){D.pKnow=c0;dMsg(`內線消息：這一發是<b class="${c0?'lv':'bk'}">${c0?'實彈':'空包彈'}</b>`)}else{D.aiKnow=c0;dMsg(`${OPN}用內線消息偷看了這一發`);face('smug')}break;
     case 'clover':{const s=D.mag.shift();D.fired.push(s);D.pKnow=null;D.aiKnow=null;dMsg(`${nm}用幸運草退掉一發：是<b class="${s?'lv':'bk'}">${s?'實彈':'空包彈'}</b>`);renderDuel();await rack(s);break}
     case 'sure':D.mag[0]=true;D.pKnow=true;D.aiKnow=true;dMsg(`${nm}貼上必中符：這一發變成<b class="lv">實彈</b>`);break;
     case 'dbl':D.dbl=true;dMsg(`${nm}用了雙倍卡：下一發實彈傷害 ×2`);break;
     case 'drink':D.hp[who]=Math.min(D.max,D.hp[who]+1);dMsg(`${nm}喝了能量飲料，回 1 條命`);sfx.coin(1);break;
-    case 'cat':D.shield[who]=true;dMsg(`${nm}擺出招財金貓：下一發打到${who===0?'你':'它'}的實彈會被擋下`);sfx.win(1);break;
-    case 'hand':{const j=aiStealPick(),got=D.inv[0].splice(j,1)[0];dItemGone(0,j);D.inv[1].push(got);dItemAdd(1,got);dMsg(`販賣機用大手掌拿走你的<b>${DI[got].n}</b>`);face('smug');break}}
+    case 'cat':D.shield[who]=true;dMsg(`${nm}擺出招財金貓：下一發打到${who===0?'你':'她'}的實彈會被擋下`);sfx.win(1);break;
+    case 'hand':{const j=aiStealPick();if(AR.g&&D.io[0][j]){GL.reach=D.io[0][j].position.clone();GL.mode='reach';await wait(420);if(!alive(tk))return;GL.mode='idle'}const got=dItemMove(0,j,1);dMsg(`${OPN}用大手掌拿走你的<b>${DI[got].n}</b>`);face('smug');break}}
   renderDuel();await wait(950);if(!alive(tk))return;D.busy=false;
   if(!D.mag.length){dLoad();return}
   if(who===1)aiStep();else dTurn()}
-function dSteal(j){if(!D||!D.steal||D.busy||D.over)return;const hi=D.stealIdx;D.steal=false;D.inv[0].splice(hi,1);dItemGone(0,hi);const got=D.inv[1].splice(j,1)[0];dItemGone(1,j);D.inv[0].push(got);dItemAdd(0,got);
-  dMsg(`你用大手掌拿走販賣機的<b>${DI[got].n}</b>`);face('scared');sfx.tick();renderDuel()}
+function dSteal(j){if(!D||!D.steal||D.busy||D.over)return;const hi=D.stealIdx;D.steal=false;D.inv[0].splice(hi,1);dItemGone(0,hi);const got=dItemMove(1,j,0);
+  dMsg(`你用大手掌拿走${OPN}的<b>${DI[got].n}</b>`);face('scared');sfx.tick();renderDuel()}
 function aiStealPick(){const inv=D.inv[0],pr=D.hp[1]<D.max?['drink','dbl','sure','tip','cat','clover','hand']:['dbl','sure','tip','cat','clover','drink','hand'];for(const id of pr){const i=inv.indexOf(id);if(i>=0)return i}return 0}
 function aiStep(){if(!D||D.over||D.busy||D.turn!==1||!D.mag.length)return;const inv=D.inv[1],n=D.mag.length,L=D.mag.filter(x=>x).length,p=L/n,k=D.aiKnow!=null?D.aiKnow:p===1?true:p===0?false:null,has=id=>inv.includes(id),u=id=>dUse(1,inv.indexOf(id));
   if(D.hp[1]<D.max&&has('drink'))return u('drink');
@@ -1658,12 +1821,12 @@ function aiStep(){if(!D||D.over||D.busy||D.turn!==1||!D.mag.length)return;const 
   if(!D.shield[1]&&has('cat')&&p>=.5)return u('cat');
   if(p>=.5){if(!D.dbl&&has('dbl')&&p>=.66)return u('dbl');return dShoot(1,'opp')}
   return dShoot(1,Math.random()<.75?'self':'opp')}
-function dEnd(win){if(!D||D.over)return;D.over=true;D.busy=true;D.steal=false;const b=D.bet;S.duelBet=0;
+function dEnd(win){if(!D||D.over)return;D.over=true;D.busy=true;D.steal=false;if(AR.g&&(GL.mode==='hold'||GL.mode==='reach'))GL.mode='idle';const b=D.bet;S.duelBet=0;
   S.stats.duelN=(S.stats.duelN||0)+1;
   if(win){S.credits=r2(S.credits+b*2);S.stats.duel=r2((S.stats.duel||0)+b);S.stats.duelW=(S.stats.duelW||0)+1;S.ops.flag.duel1=1;if(!D.lost)S.ops.flag.duelPerfect=1;face('lose');sfx.win(10);vamos();confettiBurst({grp:{position:camDuel.look}})}
   else{S.stats.duel=r2((S.stats.duel||0)-b);face('win');sfx.lose()}
   AR.flash=1;sfx.thunder();pushBal();checkAch();save();renderHud();renderDuel();
-  $('#dEnd').innerHTML=`<b class="${win?'rise':'fall'}">${win?'你贏了！':'你輸了'}</b><p>${win?`拿回 ${fmt(b*2)}，淨賺 ${fmt(b)}${D.lost?'':'，一條命都沒少'}`:`賭金 ${fmt(b)} 被販賣機吞掉了`}</p><div><button type="button" class="again" data-again="1"${S.credits<b?' disabled':''}>再來一局（押 ${fmt(b)}）</button><button type="button" class="leave" data-leave="1">離開</button></div>`;
+  $('#dEnd').innerHTML=`<b class="${win?'rise':'fall'}">${win?'你贏了！':'你輸了'}</b><p>${win?`拿回 ${fmt(b*2)}，淨賺 ${fmt(b)}${D.lost?'':'，一條命都沒少'}`:`賭金 ${fmt(b)} 被${OPN}收走了`}</p><div><button type="button" class="again" data-again="1"${S.credits<b?' disabled':''}>再來一局（押 ${fmt(b)}）</button><button type="button" class="leave" data-leave="1">離開</button></div>`;
   $('#dEnd').hidden=false;const a=$('#dEnd [data-again]');(a.disabled?$('#dEnd [data-leave]'):a).focus()}
 function duelLeave(now){if(!D||(AR.busy&&!now))return;if(!D.over)dEnd(false);
   const done=()=>{if(!D)return;dClear();D=null;document.body.classList.remove('duel-on');$('#duel').hidden=true;$('#dEnd').hidden=true;
@@ -1671,10 +1834,10 @@ function duelLeave(now){if(!D||(AR.busy&&!now))return;if(!D.over)dEnd(false);
   if(now)done();else fadeCut('',done)}
 function duelAgain(){if(!D||!D.over)return;const b=D.bet,it=D.items;if(S.credits<b){toastMsg('籌碼不夠再押一樣多');return}
   dClear();S.credits=r2(S.credits-b);S.duelBet=b;pushBal();$('#dEnd').hidden=true;duelBegin(b,it);renderAll();save()}
-function updDuel(dt){updArena(dt);if(!D)return;
+function updDuel(dt){updArena(dt);updGirl(dt);if(!D)return;
   for(let i=D.fly.length-1;i>=0;i--){const f=D.fly[i],m=f.m;f.v.y-=6*dt;m.position.addScaledVector(f.v,dt);m.rotation.x+=f.w.x*dt;m.rotation.z+=f.w.z*dt;
     const fl=Math.hypot(m.position.x,m.position.z)<.84?.034:GY+.034;if(m.position.y<=fl&&f.v.y<0){m.position.y=fl;m.rotation.set(0,Math.random()*6.28,Math.PI/2);D.fly.splice(i,1);sfx.tick()}}
-  if(D.face==='idle'&&!reduce.matches){D.blinkT-=dt;if(D.blinkT<=0){drawFace('blink');D.face='idle';D.blinkT=2.5+Math.random()*3;const tk=D;setTimeout(()=>{if(D===tk&&D.face==='idle')drawFace('idle')},130)}}}
+  if(!AR.g&&D.face==='idle'&&!reduce.matches){D.blinkT-=dt;if(D.blinkT<=0){drawFace('blink');D.face='idle';D.blinkT=2.5+Math.random()*3;const tk=D;setTimeout(()=>{if(D===tk&&D.face==='idle')drawFace('idle')},130)}}}
 function stepDuel(n,t){const s=n%16,bar=Math.floor(n/16)%4,root=[55,55,43.65,49][bar];
   if(s===0||s===3)kick(t);if(s%2===0)noiseHit(t,'highpass',8000,.7,.05,.03);
   if(s===0)tone(t,'sawtooth',root,.22,1.6,A.music,420);if(s===8)tone(t,'triangle',root*4*(bar%2?1.189:1.122),.05,.5);
@@ -1697,7 +1860,7 @@ function renderDock(){
   const t=T[S.sel],ty=$('#types'),sl=ty.scrollLeft;
   ty.innerHTML=TYPES.map(x=>`<button class="chip" type="button" role="radio" aria-checked="${S.sel===x.id}" data-id="${x.id}" style="--c1:${x.c1}"><i>${fmt(x.price)}</i><span><b>${x.name}${evtNow().boost===x.id?'<em class="boost">+50%</em>':''}</b><small>頭獎 ${fmt(x.table[0][0])}</small></span></button>`).join('');ty.scrollLeft=sl;
   $('#info').innerHTML=`<span class="evtTag" id="evtTag"></span><span class="evtTag items" id="itemTag" hidden></span><b>${t.name}</b>：${t.rule}。每 ${odds(1/t.hit)} 張中 1 張。`;renderEvtTag();
-  $('#buy').innerHTML=[1,10,50,100].map(n=>`<button type="button" data-n="${n}"${S.credits<t.price*n?' disabled':''}><b>買 ${n} 張</b><span>${fmt(t.price*n)}</span></button>`).join('');
+  {const all=Math.min(999,Math.floor(S.credits/t.price+1e-9));$('#buy').innerHTML=[1,10,100].map(n=>`<button type="button" data-n="${n}"${S.credits<t.price*n?' disabled':''}><b>買 ${n} 張</b><span>${fmt(t.price*n)}</span></button>`).join('')+`<button type="button" data-n="${Math.max(1,all)}" title="用身上的錢能買多少就買多少（一次最多 999 張）"${all<1?' disabled':''}><b>全買${all>=1?` ${all} 張`:''}</b><span>${all>=1?fmt(t.price*all):'錢不夠'}</span></button>`}
   const k=cur&&cur.k,b=$('#go');
   if(k&&!k.done){b.textContent=cur.t.mech==='pull'?'全部撕開':'全部刮開';b.disabled=false}
   else if(S.stack.length){b.textContent='下一張';b.disabled=false}
@@ -1741,7 +1904,7 @@ function fit(){if(!renderer)return;const w=innerWidth,h=innerHeight;renderer.set
   const fwd=new V3(0,0,1).applyQuaternion(machine.quaternion).setY(0).normalize(),sl=new V3(0,.24,.43);machine.localToWorld(sl);
   camWork.look.copy(sl).addScaledVector(fwd,.45);camWork.look.y=.4;
   camWork.pos.copy(camWork.look).addScaledVector(fwd.add(new V3(0,.72,0)).normalize(),Math.max(1.9,(camera.aspect<.8?.74:1.3)/(th*camera.aspect),.98/(th*(avail/h))));coinSpread=camera.aspect<.8?.7:1.6;
-  {camDuel.look.set(0,.32,-.3);const pt=camera.aspect<.8,dd=Math.max(3.1,(pt?.8:.92)/(th*camera.aspect),(pt?.76:.68)/(th*(avail/h)));camDuel.pos.copy(camDuel.look).addScaledVector(new V3(0,.36,1).normalize(),dd)}
+  {camDuel.look.set(0,AR.g?.4:.32,-.3);const pt=camera.aspect<.8,dd=Math.max(3.1,(pt?.8:.92)/(th*camera.aspect),(pt?.76:.68)/(th*(avail/h)));camDuel.pos.copy(camDuel.look).addScaledVector(new V3(0,.36,1).normalize(),dd)}
   camera.setViewOffset(w,h,0,h/2-(topH+6+avail/2),w,h);camera.updateProjectionMatrix();applyCam();if(!work)showHint()}
 let lastT=performance.now(),clock=0;
 function frame(now){const dt=Math.min(.05,(now-lastT)/1000);lastT=now;clock+=dt;
@@ -1778,7 +1941,8 @@ $('#tab-ops').addEventListener('click',e=>{const b=e.target.closest('button');if
 $('#codeBtn').addEventListener('click',redeem);
 $('#duelBtn').addEventListener('click',openSetup);
 $('#dsNo').addEventListener('click',closeSetup);
-$('#duelSetup').addEventListener('click',e=>{if(e.target.id==='duelSetup'){closeSetup();return}const b=e.target.closest('button');if(!b)return;if(b.dataset.b){DS.bet=+b.dataset.b;renderSetup()}else if(b.dataset.m!=null){DS.items=b.dataset.m==='1';renderSetup()}});
+$('#duelSetup').addEventListener('click',e=>{if(e.target.id==='duelSetup'){closeSetup();return}const b=e.target.closest('button');if(!b)return;if(b.dataset.b){DS.bet=+b.dataset.b;renderSetup()}else if(b.dataset.m!=null){DS.items=b.dataset.m==='1';renderSetup()}else if(b.dataset.o){selectOpp(b.dataset.o);loadGirl();renderSetup()}});
+selectOpp(OPK);
 $('#dsGo').addEventListener('click',()=>duelStart(DS.bet,DS.items));
 $('#dSelf').addEventListener('click',()=>dShoot(0,'self'));
 $('#dOpp').addEventListener('click',()=>dShoot(0,'opp'));
@@ -1825,7 +1989,7 @@ function start(d){
   requestAnimationFrame(t=>{lastT=t;frame(t);$('#loading').hidden=true});
   setTimeout(opsHello,1300);
   if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>S);
-  window.__sisile={get S(){return S},get cur(){return cur},get camera(){return camera},get debris(){return debris},get pile(){return pile},get machine(){return machine},get stackGrp(){return stackGrp},LAY,mButtons,mFaces,gen,get coins(){return coins},get work(){return work},startWork,revealAll,next,buy,settle,EVTS,ACH,ITEMS,CODES,claimAch,redeem,checkAch,giveTickets,buyItem,cleanTable,luckRoll,get PROPS(){return PROPS},get trash(){return trash},get trashHit(){return trashHit},setEvt(i){evtForce=i;opsTick();renderAll()},get MU(){return MU},quickOpen,mktTick,get tipStock(){return tipStock},duel:{get D(){return D},start:duelStart,shoot:dShoot,use:dUse,steal:dSteal,leave:duelLeave,again:duelAgain,get gun(){return gun},get mix(){return duelMix},get dbg(){return {busy:AR.busy,work:!!work,inFlight,D:!!D}}}};
+  window.__sisile={get S(){return S},get cur(){return cur},get camera(){return camera},get debris(){return debris},get pile(){return pile},get machine(){return machine},get stackGrp(){return stackGrp},LAY,mButtons,mFaces,gen,get coins(){return coins},get work(){return work},startWork,revealAll,next,buy,settle,EVTS,ACH,ITEMS,CODES,claimAch,redeem,checkAch,giveTickets,buyItem,cleanTable,luckRoll,get PROPS(){return PROPS},get trash(){return trash},get trashHit(){return trashHit},setEvt(i){evtForce=i;opsTick();renderAll()},get MU(){return MU},quickOpen,mktTick,get tipStock(){return tipStock},duel:{get D(){return D},start:duelStart,shoot:dShoot,use:dUse,steal:dSteal,leave:duelLeave,again:duelAgain,get gun(){return gun},get mix(){return duelMix},get dbg(){return {busy:AR.busy,work:!!work,inFlight,D:!!D}},get girl(){return girl},GL,AR}};
 }
 const hot=new Promise(res=>{if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(res);else res(window.claude&&window.claude.hot&&window.claude.hot.data||{})});
 const txt=TYPES.map(t=>t.name+t.rule+t.foot).join('')+'撕撕樂最高中獎沒中往旁邊撕刮這裡號碼本機不找零籌碼餘額故障吐錢中No.0123456789$,必中雙倍卡能量飲料內線消息某股即將大漲千萬兩清桌子賭金';
