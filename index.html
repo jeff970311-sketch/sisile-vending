@@ -184,6 +184,11 @@ h1{margin:0 auto 0 0;font:900 clamp(20px,2.6vw,30px)/1.05 "Noto Sans TC",sans-se
 .codemsg{margin:6px 0 0;font-size:14px;font-weight:700;min-height:1.5em}
 .codemsg.good{color:#0d8a4a}.codemsg.bad{color:#c40f5e}
 @media (max-width:860px){.bar{grid-template-columns:minmax(0,1fr) auto}.info{grid-column:1/-1}.acts{grid-column:1/-1;justify-content:space-between}.go{flex:1}}
+.qty{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:16px 0 0;font-weight:700;color:#6b5a52;font-size:14px}
+.qty button{min-width:44px;min-height:40px;border:1.5px solid #cdbfae;background:transparent;border-radius:9px;font-weight:900;cursor:pointer;color:var(--dark)}
+.qty button[aria-pressed=true]{background:#c40f5e;border-color:#c40f5e;color:#fff}
+.qty input{width:5.2em;min-height:40px;border:1.5px solid #cdbfae;border-radius:9px;padding:4px 8px;font:inherit;font-weight:900;color:var(--dark);background:#fff}
+.ibtn{display:grid;gap:6px;justify-items:stretch}
 .mus-pick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
 .mus-pick button{border:1.5px solid #cdbfae;background:transparent;border-radius:12px;padding:10px 12px;min-height:64px;text-align:left;cursor:pointer;color:var(--dark);font-weight:900}
 .mus-pick button small{display:block;font-weight:500;font-size:13px;color:#7a6a62;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -239,6 +244,8 @@ h1{margin:0 auto 0 0;font:900 clamp(20px,2.6vw,30px)/1.05 "Noto Sans TC",sans-se
 <aside class="drawer" id="drawer" hidden aria-label="商店、股市與報表">
   <div class="dhead"><div class="tabs" id="tabs" role="tablist"><button type="button" role="tab" data-tab="ops" aria-controls="tab-ops">商店</button><button type="button" role="tab" data-tab="stock" aria-controls="tab-stock">股市</button><button type="button" role="tab" data-tab="luck" aria-controls="tab-luck">手氣報告</button><button type="button" role="tab" data-tab="pay" aria-controls="tab-pay">獎金與收據</button><button type="button" role="tab" data-tab="mus" aria-controls="tab-mus">音樂</button></div><button class="x" id="drawerX" type="button" aria-label="關閉">✕</button></div>
   <section id="tab-ops" role="tabpanel" hidden>
+    <div id="opsHead"></div>
+    <div class="qty" id="qty" role="group" aria-label="一次買幾個道具"><span>一次買</span><button type="button" data-q="1">1</button><button type="button" data-q="5">5</button><button type="button" data-q="10">10</button><button type="button" data-q="50">50</button><button type="button" data-q="100">100</button><input id="qtyIn" type="number" min="1" max="999" inputmode="numeric" aria-label="自訂數量，1 到 999"><span>個</span></div>
     <div id="opsDyn"></div>
     <h3>兌換碼</h3>
     <div class="redeem"><input id="codeIn" type="text" maxlength="16" placeholder="輸入兌換碼" autocomplete="off" spellcheck="false" aria-label="兌換碼"><button id="codeBtn" type="button">兌換</button></div>
@@ -1036,7 +1043,7 @@ function fixOps(){if(!S.ops||typeof S.ops!=='object'||Array.isArray(S.ops))S.ops
   for(const k in F)if(O[k]==null||typeof O[k]!=='object'||Array.isArray(O[k]))O[k]=F[k];
   for(const k in F.cnt)if(typeof O.cnt[k]!=='number')O.cnt[k]=0;
   for(const k in F.items)if(typeof O.items[k]!=='number'||!(O.items[k]>=0))O.items[k]=0;
-  delete O.quests;delete O.qn}
+  if(!(O.qty>=1&&O.qty<=999))O.qty=1;O.qty=Math.floor(O.qty);delete O.quests;delete O.qn}
 const opsOpen=()=>!$('#drawer').hidden&&tab==='ops';
 const opsClaimable=()=>ACH.filter(a=>S.ops.ach[a.id]===1).length;
 
@@ -1069,10 +1076,11 @@ function applyItem(id){const I=S.ops.items;
   else if(id==='cat')I.cat=1;else if(id==='hand')I.hand=1;else if(id==='drink')S.workAt=0;else if(id==='tip')tipFire()}
 function tipFire(){const s=pick(STOCKS);tipStock=s.id;
   setTimeout(()=>{if(!S)return;news(s.id,.12+Math.random()*.13,`${s.name}爆出大利多`,true);tipStock=null;syncProps();renderAll();save()},6000+rnd(3000))}
-function buyItem(id){const it=IT[id];if(!it)return;const pr=itemPrice(it),st=itemState(it);if(!st.ok||S.credits<pr)return;audioInit();
-  S.credits=r2(S.credits-pr);S.stats.shop=r2((S.stats.shop||0)+pr);S.ops.cnt.buys++;pushBal();sfx.buy();
-  applyItem(id);showcase(id);
-  toastMsg(id==='tip'?`內線消息：<b>${SK[tipStock].name}</b>快要大漲了，快去股市買`:`買了<b>${it.name}</b>：${it.desc}`);
+function buyItem(id,q){const it=IT[id];if(!it)return;const stk=STOCKED.includes(id),n=it.perm?1:Math.max(1,Math.min(999,Math.floor(q||1))),pr=itemPrice(it)*n,st=itemState(it);if((!stk&&!st.ok)||S.credits<pr)return;audioInit();
+  S.credits=r2(S.credits-pr);S.stats.shop=r2((S.stats.shop||0)+pr);S.ops.cnt.buys+=n;pushBal();sfx.buy();const I=S.ops.items,u=id==='drink'?'罐':'份';let used=false;
+  if(stk){I[id]+=n;if(st.ok){I[id]--;applyItem(id);used=true}}else for(let i=0;i<n;i++)applyItem(id);
+  showcase(id);
+  toastMsg(used&&id==='tip'?`內線消息：<b>${SK[tipStock].name}</b>快要大漲了，快去股市買`+(n>1?`（另外 ${n-1} 份收著）`:''):stk&&!used?`買了 ${n} ${u}<b>${it.name}</b>，收在身上`:used&&n>1?`喝了一罐<b>${it.name}</b>，另外 ${n-1} 罐收著`:`買了${n>1?` ${n} 個`:''}<b>${it.name}</b>：${it.desc}`);
   checkAch();renderAll();save()}
 const STOCKED=['drink','tip'];
 function useItem(id){const it=IT[id],I=S.ops.items;if(!it||!STOCKED.includes(id)||!(I[id]>0)||!itemState(it).ok)return;audioInit();
@@ -1220,19 +1228,24 @@ function renderItemTag(){const el=$('#itemTag');if(!el||!S)return;const I=S.ops.
   if(lk)a.push(`幸運 ×${lk}`);if(I.sure)a.push(`必中 ×${I.sure}`);if(I.dbl)a.push(`雙倍 ×${I.dbl}`);el.hidden=!a.length;el.textContent=a.join('　')}
 let shopSig='';
 function renderOps(){const O=S.ops,e=evtNow(),nx=EVTS[(evtIdx()+1)%EVTS.length],sale=e.id==='sale';
-  const row=it=>{const pr=itemPrice(it),st=itemState(it),can=st.ok&&S.credits>=pr;
-    const has=STOCKED.includes(it.id)&&O.items[it.id]>0,btn=has?`<button type="button" class="claim${st.ok?' on':''}" data-use="${it.id}"${st.ok?'':' disabled'}>${st.lbl||`用一${it.id==='drink'?'罐':'份'}`}</button>`:`<button type="button" class="claim${can?' on':''}" data-buy="${it.id}"${can?'':' disabled'}>${st.lbl||`${sale?`<s>${fmt(it.price)}</s>`:''}買 ${fmt(pr)}`}</button>`;
-    return `<div class="item">${it.img?`<img class="ig" src="${it.img}" alt="">`:'<i class="ig"></i>'}<div><b>${it.name}</b><small>${it.desc}</small>${st.txt?`<em class="own">${st.txt}</em>`:''}</div>${btn}</div>`};
+  const Q=O.qty,row=it=>{const st=itemState(it),stk=STOCKED.includes(it.id),n=it.perm?1:Q,pr=itemPrice(it)*n,can=(stk||st.ok)&&S.credits>=pr;
+    const lbl=!stk&&st.lbl?st.lbl:`${sale?`<s>${fmt(it.price*n)}</s>`:''}買${n>1?` ${n} 個`:''} ${fmt(pr)}`;
+    const buy=`<button type="button" class="claim${can?' on':''}" data-buy="${it.id}"${can?'':' disabled'}>${lbl}</button>`;
+    const use=stk&&O.items[it.id]>0?`<button type="button" class="claim${st.ok?' on':''}" data-use="${it.id}"${st.ok?'':' disabled'}>${st.ok?`用一${it.id==='drink'?'罐':'份'}`:st.lbl}</button>`:'';
+    return `<div class="item">${it.img?`<img class="ig" src="${it.img}" alt="">`:'<i class="ig"></i>'}<div><b>${it.name}</b><small>${it.desc}</small>${st.txt?`<em class="own">${st.txt}</em>`:''}</div><div class="ibtn">${use}${buy}</div></div>`};
   const st=a=>O.ach[a.id]||0,ord=a=>[1,0,2][st(a)],list=ACH.slice().sort((a,b)=>ord(a)-ord(b)),got=ACH.filter(a=>st(a)===2).length;
   const ach=list.map(a=>{const s=st(a);let pr='';if(a.p&&s===0){const [v,n]=a.p();pr=`（${Math.min(v,n)} / ${n}）`}
     return `<div class="arow${s===2?' got':''}"><div><b>${a.name}</b><small>${a.desc}${pr}</small></div><button type="button" class="claim${s===1?' on':''}" data-act="a:${a.id}"${s===1?'':' disabled'}>${s===2?'已領':s===1?'領 '+fmt(a.c):fmt(a.c)}</button></div>`}).join('');
   const n=debris.length+pile.length;
-  $('#opsDyn').innerHTML=`<div class="evt" style="--ec:${e.c}"><small>限時活動，還剩 <b id="evtClock">${mmss(evtLeft())}</b></small><b class="en">${e.name}</b><p>${e.desc}</p><small>下一個：${nx.name}。每 2 分鐘換一次。</small></div>`+
-    `<div class="cleanrow"><div><b>清理桌子</b><small>${n?`桌上有 ${n} 樣紙屑和開過的彩券。`:'桌上很乾淨。'}也可以直接點桌上的垃圾桶。</small></div><button type="button" class="claim on" data-clean="1">清理</button></div>`+
-    `<h3>幸運道具 <small>買了會擺在桌上</small></h3>${ITEMS.filter(i=>i.grp==='luck').map(row).join('')}<p class="note">幸運加成可以疊加，但每種彩券長期最多回本到 97%。必中符和雙倍卡不受這個限制。</p>`+
+  $('#opsHead').innerHTML=`<div class="evt" style="--ec:${e.c}"><small>限時活動，還剩 <b id="evtClock">${mmss(evtLeft())}</b></small><b class="en">${e.name}</b><p>${e.desc}</p><small>下一個：${nx.name}。每 2 分鐘換一次。</small></div>`+
+    `<div class="cleanrow"><div><b>清理桌子</b><small>${n?`桌上有 ${n} 樣紙屑和開過的彩券。`:'桌上很乾淨。'}也可以直接點桌上的垃圾桶。</small></div><button type="button" class="claim on" data-clean="1">清理</button></div>`;
+  $('#opsDyn').innerHTML=`<h3>幸運道具 <small>買了會擺在桌上</small></h3>${ITEMS.filter(i=>i.grp==='luck').map(row).join('')}<p class="note">幸運加成可以疊加，但每種彩券長期最多回本到 97%。必中符和雙倍卡不受這個限制。</p>`+
     `<h3>其他道具</h3>${ITEMS.filter(i=>i.grp==='etc').map(row).join('')}`+
     `<h3>成就 <small>已領 ${got} / ${ACH.length}</small></h3>${ach}`;
-  shopSig=sigNow()}
+  renderQty();shopSig=sigNow()}
+function renderQty(){const q=S.ops.qty,inp=$('#qtyIn');document.querySelectorAll('#qty [data-q]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.q===q)));if(document.activeElement!==inp)inp.value=q}
+function setQty(v,write){v=Math.floor(+v);if(!(v>=1))return;v=Math.min(999,v);if(S.ops.qty===v){if(write)$('#qtyIn').value=v;return}S.ops.qty=v;renderQty();if(write)$('#qtyIn').value=S.ops.qty;renderOps();save()}
+
 const sigNow=()=>[evtIdx(),!!work,workLeft()>0,tipStock,S.credits,S.ops.items.drink,S.ops.items.tip].join('|');
 function opsTick(){if(!S||!S.ops)return;const i=evtIdx();
   if(i!==lastEvt){const first=lastEvt<0;lastEvt=i;if(!first)toastMsg(`限時活動換成 <b>${evtNow().name}</b>，持續 2 分鐘`);renderDock()}
@@ -1335,8 +1348,10 @@ const toggleTab=t=>{if(!$('#drawer').hidden&&tab===t)openDrawer(false);else open
 $('#stockBtn').addEventListener('click',()=>toggleTab('stock'));
 $('#luckBtn').addEventListener('click',()=>toggleTab('luck'));
 $('#opsBtn').addEventListener('click',()=>toggleTab('ops'));
-$('#opsDyn').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;audioInit();if(b.dataset.buy)buyItem(b.dataset.buy);else if(b.dataset.use)useItem(b.dataset.use);else if(b.dataset.clean)cleanTable();else if(b.dataset.act){const [k,v]=b.dataset.act.split(':');if(k==='a')claimAch(v)}});
+$('#tab-ops').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;audioInit();if(b.dataset.q)setQty(b.dataset.q,true);else if(b.dataset.buy)buyItem(b.dataset.buy,S.ops.qty);else if(b.dataset.use)useItem(b.dataset.use);else if(b.dataset.clean)cleanTable();else if(b.dataset.act){const [k,v]=b.dataset.act.split(':');if(k==='a')claimAch(v)}});
 $('#codeBtn').addEventListener('click',redeem);
+$('#qtyIn').addEventListener('input',e=>setQty(e.target.value,false));
+$('#qtyIn').addEventListener('change',e=>{if(!(+e.target.value>=1))e.target.value=S.ops.qty;else setQty(e.target.value,true)});
 $('#codeIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();redeem()}});
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){openDrawer(true,b.dataset.tab);$('#drawer').scrollTop=0}});
 $('#stocks').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b||b.disabled)return;audioInit();trade(b.closest('.stk').dataset.id,b.dataset.a)});
