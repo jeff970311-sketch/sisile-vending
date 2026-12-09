@@ -185,6 +185,22 @@ h1{margin:0 auto 0 0;font:900 clamp(20px,2.6vw,30px)/1.05 "Noto Sans TC",sans-se
 .codemsg{margin:6px 0 0;font-size:14px;font-weight:700;min-height:1.5em}
 .codemsg.good{color:#0d8a4a}.codemsg.bad{color:#c40f5e}
 @media (max-width:860px){.bar{grid-template-columns:minmax(0,1fr) auto}.info{grid-column:1/-1}.acts{grid-column:1/-1;justify-content:space-between}.go{flex:1}}
+.kl{position:relative;margin:6px 0 2px}
+.ksv{display:block;width:100%;height:92px;background:#fbf5ea;border-radius:6px}
+.ksv line{stroke-width:1.2;vector-effect:non-scaling-stroke}
+.ksv .ma{fill:none;stroke:#c9a25a;stroke-width:1.6;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.ksv .cur{stroke:#8a7a72;stroke-dasharray:3 3}
+.khi,.klo{position:absolute;right:4px;font-size:11px;font-weight:700;color:#8a7a72;background:rgba(251,245,234,.85);padding:0 3px;border-radius:3px;line-height:1.4}
+.khi{top:2px}.klo{bottom:2px}
+.ktip{display:none;position:absolute;left:4px;top:3px;font-style:normal;font-size:12px;font-weight:900;color:#5a3a00;background:#ffcf3d;border-radius:4px;padding:0 6px}
+.stk.tip{border-color:#ffb300;box-shadow:0 0 0 2px #ffb300,0 0 16px rgba(255,179,0,.45)}
+.stk.tip .ktip{display:block}
+.stk-act button small{display:block;font-weight:500;font-size:12px;opacity:.9;line-height:1.2}
+.mtool{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:10px;background:#f3e8d4;border-radius:10px;padding:8px 10px;margin:8px 0 2px}
+.mtool .ig{width:44px;height:44px;border-radius:8px;background:#fffaf0}
+.mtool b{display:block;font-weight:900;font-size:15px}
+.mtool small{display:block;font-size:13px;color:#6b5a52;line-height:1.35}
+.mtool.on{background:#fff1c2;box-shadow:inset 0 0 0 2px #ffb300}
 .qty{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:16px 0 0;font-weight:700;color:#6b5a52;font-size:14px}
 .qty button{min-width:44px;min-height:40px;border:1.5px solid #cdbfae;background:transparent;border-radius:9px;font-weight:900;cursor:pointer;color:var(--dark)}
 .qty button[aria-pressed=true]{background:#c40f5e;border-color:#c40f5e;color:#fff}
@@ -255,11 +271,13 @@ h1{margin:0 auto 0 0;font:900 clamp(20px,2.6vw,30px)/1.05 "Noto Sans TC",sans-se
   </section>
   <section id="tab-stock" role="tabpanel" hidden>
     <div class="mkt-sum" id="mktSum"></div>
+    <div class="mtool" id="mktTool"></div>
     <h3>快訊</h3>
     <ul class="news" id="news"></ul>
+    <div class="qty" id="mktQty" role="group" aria-label="一次買幾股"><span>一次買</span><button type="button" data-mq="1">1</button><button type="button" data-mq="10">10</button><button type="button" data-mq="100">100</button><button type="button" data-mq="1000">1000</button><input id="mqIn" type="number" min="1" max="99999" inputmode="numeric" aria-label="自訂股數"><span>股</span></div>
     <div id="stocks"></div>
     <p class="note" id="mktReal"></p>
-    <p class="note">股價是隨機模擬的，每 2 秒跳一次，音樂越快晃得越兇。中了某種彩券，相關公司會跟著漲；你槓龜時，撕撕樂集團會漲。</p>
+    <p class="note">股價是隨機模擬的，每 2 秒跳一次。K 線每根 10 秒，紅漲綠跌，金色線是 5 根平均。音樂越快晃得越兇。中了某種彩券，相關公司會跟著漲；你槓龜時，撕撕樂集團會漲。</p>
   </section>
   <section id="tab-luck" role="tabpanel" hidden><div id="luck"></div></section>
   <section id="tab-pay" role="tabpanel" hidden>
@@ -826,7 +844,10 @@ function buildCoins(){[[.25,.042,'#d9dde3','#7d838c','25¢'],[1,.05,'#f0c24a','#
   const side=new THREE.MeshStandardMaterial({color:col(c),metalness:.85,roughness:.32}),face=new THREE.MeshStandardMaterial({map:tex,metalness:.55,roughness:.38});
   COIN[v]={geo:new THREE.CylinderGeometry(r,r,r*.16,28),mat:[side,face,face],r}})}
 function workLeft(){return Math.max(0,workCd()-(Date.now()-(S.workAt||0)))}
-function canWork(){return !!S&&!work&&workLeft()===0&&!inFlight&&(!cur||(cur.inHand&&!cur.autoS&&!cur.flaps.some(f=>f.auto)))}
+function workReady(){return !!S&&!work&&!inFlight&&(!cur||(cur.inHand&&!cur.autoS&&!cur.flaps.some(f=>f.auto)))}
+function canWork(){return workReady()&&workLeft()===0}
+const drinkReady=()=>workReady()&&workLeft()>0&&S.ops.items.drink>0;
+function workClick(){if(drinkReady()){S.ops.items.drink--;S.workAt=0;toastMsg(`喝了一罐<b>能量飲料</b>，還剩 ${S.ops.items.drink} 罐`)}startWork()}
 function startWork(){if(!canWork())return;auto=false;clearTimeout(autoT);S.workAt=Date.now();save();
   work={t:0,spawned:0,got:0,n:0,ending:false,led:-1,txt:''};
   if(cur){cur.inHand=false;cur.aside=true;tweenPose(cur.grp,ASIDE,.45,.15)}
@@ -860,13 +881,13 @@ function endWork(){const w=work;w.ending=true;$('#hint').hidden=true;
   pushBal();renderAll();save();
   tween(.8,e=>{camMix=1-e},()=>{if(work===w)work=null;drawLed();if(cur&&cur.aside){cur.aside=false;const o=cur;tweenPose(o.grp,HAND,.4,.15,()=>{o.inHand=true;showHint()})}renderDock();renderWorkBtn();save()},e=>e)}
 function renderWorkBtn(){const b=$('#work');if(!b||!S)return;const l=workLeft();
-  if(work){b.textContent='撿零錢中…';b.disabled=true}else if(l>0){b.textContent=`冷卻 ${Math.ceil(l/1000)} 秒`;b.disabled=true}else{b.textContent='拍販賣機';b.disabled=!canWork()}}
+  if(work){b.textContent='撿零錢中…';b.disabled=true}else if(l>0&&S.ops.items.drink>0){b.textContent=`喝一罐再拍（剩 ${S.ops.items.drink}）`;b.disabled=!workReady()}else if(l>0){b.textContent=`冷卻 ${Math.ceil(l/1000)} 秒`;b.disabled=true}else{b.textContent='拍販賣機';b.disabled=!canWork()}}
 function applyCam(){const e=camMix*camMix*(3-2*camMix);camera.position.lerpVectors(camHand.pos,camWork.pos,e);cLook.lerpVectors(camHand.look,camWork.look,e);camera.lookAt(cLook)}
 
 /* ================= input ================= */
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();let drag=null;
 function setRay(e){const r=renderer.domElement.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,camera)}
-function targets(){const a=[];if(cur&&cur.inHand&&!cur.k.done){cur.flaps.forEach(f=>{if(f.state!=='gone'&&!f.auto)a.push(f.front)});if(cur.coat&&!cur.k.scr&&!cur.autoS)a.push(cur.coat)}return a.concat(mButtons,mFaces,canWork()?[mBody]:[],trashHit&&!work?[trashHit]:[])}
+function targets(){const a=[];if(cur&&cur.inHand&&!cur.k.done){cur.flaps.forEach(f=>{if(f.state!=='gone'&&!f.auto)a.push(f.front)});if(cur.coat&&!cur.k.scr&&!cur.autoS)a.push(cur.coat)}return a.concat(mButtons,mFaces,canWork()||drinkReady()?[mBody]:[],trashHit&&!work?[trashHit]:[])}
 function planeLocal(){const n=ticketNormal(),pl=new THREE.Plane().setFromNormalAndCoplanarPoint(n,cur.grp.position),out=new V3();if(!ray.ray.intersectPlane(pl,out))return null;return cur.grp.worldToLocal(out)}
 function onDown(e){audioInit();if(work){e.preventDefault();renderer.domElement.setPointerCapture(e.pointerId);drag={kind:'coin'};pickCoins(e);return}
   setRay(e);const h=ray.intersectObjects(targets(),false)[0];if(!h)return;const ob=h.object;e.preventDefault();
@@ -874,7 +895,7 @@ function onDown(e){audioInit();if(work){e.preventDefault();renderer.domElement.s
   else if(ob.userData.coat){renderer.domElement.setPointerCapture(e.pointerId);cur.lastUV=null;drag={kind:'scr'};scratchUV(cur,h.uv,h.point);if(!S.tutS){S.tutS=true;showHint()}}
   else if(ob.userData.buy){pressBtn(ob);S.sel=ob.userData.type;buy(1)}
   else if(ob.userData.type){S.sel=ob.userData.type;sfx.tick();renderAll();save()}
-  else if(ob.userData.trash)cleanTable();else if(ob.userData.smack)startWork()}
+  else if(ob.userData.trash)cleanTable();else if(ob.userData.smack)workClick()}
 function onMove(e){if(work){renderer.domElement.style.cursor='pointer';if(drag&&drag.kind==='coin')pickCoins(e);return}
   setRay(e);
   if(!drag){const h=ray.intersectObjects(targets(),false)[0];renderer.domElement.style.cursor=!h?'default':h.object.userData.flap?'grab':h.object.userData.coat?'crosshair':'pointer';return}
@@ -899,13 +920,33 @@ const r2=x=>Math.round(x*100)/100;
 const freshMkt=()=>({px:Object.fromEntries(STOCKS.map(s=>[s.id,s.p0])),hist:Object.fromEntries(STOCKS.map(s=>[s.id,[s.p0]])),hold:{},real:0,news:[]});
 const freshLuck=()=>({n:0,won:0,ev:0,hitEv:0,wins:0,by:{},cur:0,maxW:0,maxL:0,best:0,bestT:null});
 function fixMkt(){if(!S.mkt||typeof S.mkt.px!=='object')S.mkt=freshMkt();const M=S.mkt;if(!M.hist||typeof M.hist!=='object')M.hist={};
-  STOCKS.forEach(s=>{if(typeof M.px[s.id]!=='number')M.px[s.id]=s.p0;if(!Array.isArray(M.hist[s.id])||!M.hist[s.id].length)M.hist[s.id]=[M.px[s.id]]});
+  STOCKS.forEach(s=>{if(typeof M.px[s.id]!=='number')M.px[s.id]=s.p0;if(!Array.isArray(M.hist[s.id])||!M.hist[s.id].length)M.hist[s.id]=[M.px[s.id]]});kSeed(M);if(!(M.qty>=1&&M.qty<=99999))M.qty=1;M.qty=Math.floor(M.qty);
   if(!M.hold||typeof M.hold!=='object')M.hold={};if(!Array.isArray(M.news))M.news=[];if(typeof M.real!=='number')M.real=0;
   if(!S.luck||typeof S.luck.by!=='object')S.luck=freshLuck()}
 function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(6.283185*v)}
-function setPx(id,p){S.mkt.px[id]=Math.max(.5,r2(p))}
+function setPx(id,p){S.mkt.px[id]=Math.max(.5,r2(p));kUpd(id)}
+const KT=5,KN=36;
+function kUpd(id){const K=S.mkt.k&&S.mkt.k[id];if(!K||!K.length)return;const c=K[K.length-1],p=S.mkt.px[id];if(p>c[1])c[1]=p;if(p<c[2])c[2]=p;c[3]=p}
+function kRoll(){const M=S.mkt;M.kt=((M.kt||0)+1)%KT;if(M.kt)return;STOCKS.forEach(s=>{const K=M.k[s.id],p=M.px[s.id];K.push([p,p,p,p]);if(K.length>KN)K.splice(0,K.length-KN)})}
+function kSeed(M){if(!M.k||typeof M.k!=='object'||Array.isArray(M.k))M.k={};
+  STOCKS.forEach(s=>{const K=M.k[s.id];if(Array.isArray(K)&&K.length&&K.every(c=>Array.isArray(c)&&c.length===4&&c.every(Number.isFinite)))return;
+    const h=M.hist[s.id],out=[];for(let i=0;i<h.length;i+=KT){const seg=h.slice(i,i+KT),o=i?h[i-1]:seg[0];out.push([o,Math.max(o,...seg),Math.min(o,...seg),seg[seg.length-1]])}M.k[s.id]=out.slice(-KN)})}
+function drawK(el,id,p){const K=S.mkt.k[id],lo=Math.min(...K.map(c=>c[2]),p),hi=Math.max(...K.map(c=>c[1]),p),pad=(hi-lo)*.08||p*.01,L=lo-pad,H=hi+pad,y=v=>(88-(v-L)/(H-L)*84).toFixed(1),w=300/KN,bw=w*.62,x0=(KN-K.length)*w+w/2;let g='';
+  K.forEach((c,i)=>{const x=(x0+i*w).toFixed(1),up=c[3]>=c[0],col=up?'#d9082f':'#0d8a4a',t=+y(Math.max(c[0],c[3])),bt=+y(Math.min(c[0],c[3]));
+    g+=`<line x1="${x}" x2="${x}" y1="${y(c[1])}" y2="${y(c[2])}" stroke="${col}"/><rect x="${(x0+i*w-bw/2).toFixed(1)}" y="${t}" width="${bw.toFixed(1)}" height="${Math.max(1.4,bt-t).toFixed(1)}" fill="${col}"/>`});
+  const ma=[];K.forEach((c,i)=>{if(i>=4)ma.push(`${(x0+i*w).toFixed(1)},${y(K.slice(i-4,i+1).reduce((a,x)=>a+x[3],0)/5)}`)});if(ma.length>1)g+=`<polyline class="ma" points="${ma.join(' ')}"/>`;
+  g+=`<line class="cur" x1="0" x2="300" y1="${y(p)}" y2="${y(p)}"/>`;
+  el.querySelector('.ksv').innerHTML=g;el.querySelector('.khi').textContent=fmt(r2(hi));el.querySelector('.klo').textContent=fmt(r2(lo))}
+function renderMktTool(){const el=$('#mktTool');if(!el||!S)return;const I=S.ops.items,it=IT.tip,pr=itemPrice(it),img=it.img?`<img class="ig" src="${it.img}" alt="">`:'<i class="ig"></i>';
+  el.className='mtool'+(tipStock?' on':'');
+  el.innerHTML=tipStock?`${img}<div><b>內線消息</b><small>${SK[tipStock].name}快要大漲，趁現在買進</small></div><button type="button" class="claim on" data-goto="1">看那支</button>`
+    :`${img}<div><b>內線消息</b><small>${I.tip?`身上有 ${I.tip} 份。`:`一份 ${fmt(pr)}。`}用了以後，幾秒內會有一支股票大漲</small></div><button type="button" class="claim${I.tip||S.credits>=pr?' on':''}" data-tip="1"${!I.tip&&S.credits<pr?' disabled':''}>${I.tip?'用一份':`買來用 ${fmt(pr)}`}</button>`}
+function goTip(){if(!tipStock)return;if($('#drawer').hidden||tab!=='stock')openDrawer(true,'stock');else renderMkt();
+  requestAnimationFrame(()=>{const c=document.querySelector(`.stk[data-id="${tipStock}"]`);if(c)c.scrollIntoView({block:'center',behavior:reduce.matches?'auto':'smooth'})})}
+function renderMktQty(){const q=S.mkt.qty,inp=$('#mqIn');document.querySelectorAll('#mktQty [data-mq]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.mq===q)));if(document.activeElement!==inp)inp.value=q}
+function setMq(v,write){v=Math.floor(+v);if(!(v>=1))return;v=Math.min(99999,v);if(S.mkt.qty===v){if(write)$('#mqIn').value=v;return}S.mkt.qty=v;renderMkt();if(write)$('#mqIn').value=v;save()}
 let mktN=0;
-function mktTick(){if(!S)return;const M=S.mkt,ev=evtNow().id==='vol',f=(.7+.3*S.tempo)*(ev?2:1);
+function mktTick(){if(!S)return;kRoll();const M=S.mkt,ev=evtNow().id==='vol',f=(.7+.3*S.tempo)*(ev?2:1);
   STOCKS.forEach(s=>{const p=M.px[s.id];setPx(s.id,p*Math.exp(s.vol*f*gauss()+.02*Math.log(s.p0/p)));const h=M.hist[s.id];h.push(M.px[s.id]);if(h.length>60)h.splice(0,h.length-60)});
   if(Math.random()<(ev?1/6:1/15)){const s=pick(STOCKS),up=Math.random()<.5;news(s.id,(up?1:-1)*(.05+Math.random()*.15),pick(up?s.good:s.bad),false)}
   mktN=(mktN+1)%5;if(!mktN)save();renderMktTag();if(!$('#drawer').hidden&&tab==='stock')renderMkt()}
@@ -924,21 +965,21 @@ function ticketMarket(t,prize){const r=prize/t.price;
 function holdStats(){const M=S.mkt;let val=0,cost=0;STOCKS.forEach(s=>{const h=M.hold[s.id];if(h&&h.q){val+=h.q*M.px[s.id];cost+=h.cost}});return{val:r2(val),cost:r2(cost),un:r2(val-cost)}}
 function trade(id,a){const M=S.mkt,p=M.px[id],h=M.hold[id]||(M.hold[id]={q:0,cost:0});
   if(a==='sell'){if(!h.q)return;const v=r2(p*h.q),pf=r2(v-h.cost);S.credits=r2(S.credits+v);M.real=r2(M.real+pf);h.q=0;h.cost=0;sfx.buy();if(pf>=5)S.ops.flag.stock5=1;checkAch()}
-  else{const n=a==='b5'?5:1,c=r2(p*n);if(S.credits<c)return;S.credits=r2(S.credits-c);h.q+=n;h.cost=r2(h.cost+c);sfx.tick()}
+  else{const n=a==='bmax'?Math.floor(S.credits/p+1e-9):a==='bq'?M.qty:a==='b5'?5:1,c=r2(p*n);if(n<1||S.credits<c)return;S.credits=r2(S.credits-c);h.q+=n;h.cost=r2(h.cost+c);sfx.tick();if(n>1)toastMsg(`買進 ${n} 股${SK[id].name}，花了 ${fmt(c)}`)}
   pushBal();renderAll();save()}
 const sgn=v=>(v>0?'+':v<0?'−':'')+fmt(Math.abs(v));
 const cls=v=>v>0?'rise':v<0?'fall':'flat';
 const arrow=v=>v>0?'▲':v<0?'▼':'';
-function initMkt(){$('#stocks').innerHTML=STOCKS.map(s=>`<div class="stk" data-id="${s.id}" style="--c:${s.c}"><div class="stk-top"><i class="code">${s.id}</i><b class="nm">${s.name}</b><span class="px"></span><span class="chg"></span></div><svg class="spk" viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true"><path/></svg><div class="stk-hold"></div><div class="stk-act"><button type="button" class="b" data-a="b1"></button><button type="button" class="b" data-a="b5">買 5 股</button><button type="button" class="s" data-a="sell">全部賣出</button></div></div>`).join('')}
+function initMkt(){$('#stocks').innerHTML=STOCKS.map(s=>`<div class="stk" data-id="${s.id}" style="--c:${s.c}"><div class="stk-top"><i class="code">${s.id}</i><b class="nm">${s.name}</b><span class="px"></span><span class="chg"></span></div><div class="kl"><svg class="ksv" viewBox="0 0 300 90" preserveAspectRatio="none" aria-hidden="true"></svg><span class="khi"></span><span class="klo"></span><em class="ktip">內線</em></div><div class="stk-hold"></div><div class="stk-act"><button type="button" class="b" data-a="bq"></button><button type="button" class="b" data-a="bmax"></button><button type="button" class="s" data-a="sell"></button></div></div>`).join('')}
 function renderMkt(){const M=S.mkt,hs=holdStats();
   $('#mktSum').innerHTML=`<div><small>現金</small><b>${fmt(S.credits)}</b></div><div><small>持股市值</small><b>${fmt(hs.val)}</b></div><div><small>未實現損益</small><b class="${cls(hs.un)}">${sgn(hs.un)}</b></div>`;
   $('#news').innerHTML=M.news.length?M.news.slice(0,3).map(n=>`<li><span>${n.txt}</span><b class="${cls(n.pct)}">${arrow(n.pct)}${Math.abs(n.pct).toFixed(1)}%</b></li>`).join(''):'<li class="none">還沒有快訊。股價每 2 秒跳一次。</li>';
   document.querySelectorAll('.stk').forEach(el=>{const id=el.dataset.id,p=M.px[id],h=M.hist[id],ch=Math.round((p-h[0])/h[0]*1000)/10,hd=M.hold[id],q=hd?hd.q:0;
     el.querySelector('.px').textContent=fmt(p);const c=el.querySelector('.chg');c.className='chg '+cls(ch);c.textContent=arrow(ch)+Math.abs(ch).toFixed(1)+'%';
-    const lo=Math.min(...h),hi=Math.max(...h),n=h.length;el.querySelector('.spk path').setAttribute('d',h.map((v,i)=>(i?'L':'M')+(n<2?300:i/(n-1)*300).toFixed(1)+','+(37-(v-lo)/((hi-lo)||1)*34).toFixed(1)).join(''));el.querySelector('.spk').setAttribute('class','spk '+cls(ch));
+    drawK(el,id,p);el.classList.toggle('tip',id===tipStock);
     const pl=q?r2(q*p-hd.cost):0;el.querySelector('.stk-hold').innerHTML=q?`持有 <b>${q}</b> 股，均價 ${fmt(r2(hd.cost/q))}，損益 <b class="${cls(pl)}">${sgn(pl)}</b>`:'還沒持有';
-    const [b1,b5,sl]=el.querySelectorAll('button');b1.textContent=`買 1 股 ${fmt(p)}`;b1.disabled=S.credits<p;b5.disabled=S.credits<p*5;sl.disabled=!q});
-  $('#mktReal').textContent=`賣出股票累計賺賠：${sgn(M.real)}`}
+    const [bq,bm,sl]=el.querySelectorAll('button'),Q=M.qty,mx=Math.floor(S.credits/p+1e-9);bq.innerHTML=`買 ${Q} 股<small>${fmt(r2(p*Q))}</small>`;bq.disabled=S.credits<r2(p*Q);bm.innerHTML=`買滿<small>${mx} 股</small>`;bm.disabled=mx<1;sl.innerHTML=`全部賣出<small>${q?fmt(r2(q*p)):'沒有持股'}</small>`;sl.disabled=!q});
+  $('#mktReal').textContent=`賣出股票累計賺賠：${sgn(M.real)}`;renderMktTool();renderMktQty()}
 function renderMktTag(){const hs=holdStats(),el=$('#stockTag');if(!hs.cost){el.textContent='';el.className='';return}el.textContent=sgn(hs.un);el.className=cls(hs.un)}
 
 /* ================= luck report ================= */
@@ -1197,7 +1238,7 @@ function syncProps(){if(!scene)return;Object.keys(SPOT).forEach(id=>{const want=
 function pulse(g){if(g.userData.anim)return;g.userData.anim=1;tween(.4,e=>g.scale.setScalar(1+.3*Math.sin(Math.PI*e)),()=>{g.scale.setScalar(1);g.userData.anim=0})}
 function showcase(id){const keep=!!SPOT[id];let g;
   if(keep){const p=PROPS[id];if(p&&!p.out){pulse(p.g);return}if(p){scene.remove(p.g);delete PROPS[id]}g=addProp(id).g}else{g=MODELS[id]();scene.add(g)}
-  if(!$('#drawer').hidden&&$('#drawer').offsetWidth>innerWidth*.7)openDrawer(false);
+  if(keep&&id!=='tip'&&!$('#drawer').hidden&&$('#drawer').offsetWidth>innerWidth*.7)openDrawer(false);
   if(reduce.matches){if(!keep)scene.remove(g);return}
   const r=g.userData.rest,show=new V3().lerpVectors(HAND.pos,camHand.pos,.42),sc=.1/(g.userData.r||.1),tilt=g.userData.flat?1.05:0,from=new V3(),spin={a:0};g.userData.anim=1;
   g.position.copy(show);g.scale.setScalar(.001);g.rotation.set(tilt,0,0);
@@ -1330,7 +1371,7 @@ function frame(now){const dt=Math.min(.05,(now-lastT)/1000);lastT=now;clock+=dt;
 $('#types').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;S.sel=b.dataset.id;renderAll();save()});
 $('#buy').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)buy(+b.dataset.n)});
 $('#go').addEventListener('click',primary);
-$('#work').addEventListener('click',startWork);
+$('#work').addEventListener('click',workClick);
 $('#quick').addEventListener('click',quickOpen);
 $('#stow').addEventListener('click',stow);
 $('#auto').addEventListener('click',()=>{auto=!auto;if(auto)autoTick();else clearTimeout(autoT);renderDock()});
@@ -1349,12 +1390,15 @@ const toggleTab=t=>{if(!$('#drawer').hidden&&tab===t)openDrawer(false);else open
 $('#stockBtn').addEventListener('click',()=>toggleTab('stock'));
 $('#luckBtn').addEventListener('click',()=>toggleTab('luck'));
 $('#opsBtn').addEventListener('click',()=>toggleTab('ops'));
-$('#tab-ops').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;audioInit();if(b.dataset.q)setQty(b.dataset.q,true);else if(b.dataset.buy)buyItem(b.dataset.buy,S.ops.qty);else if(b.dataset.use)useItem(b.dataset.use);else if(b.dataset.clean)cleanTable();else if(b.dataset.act){const [k,v]=b.dataset.act.split(':');if(k==='a')claimAch(v)}});
+$('#tab-ops').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;audioInit();if(b.dataset.q)setQty(b.dataset.q,true);else if(b.dataset.buy){buyItem(b.dataset.buy,S.ops.qty);if(b.dataset.buy==='tip')goTip()}else if(b.dataset.use){useItem(b.dataset.use);if(b.dataset.use==='tip')goTip()}else if(b.dataset.clean)cleanTable();else if(b.dataset.act){const [k,v]=b.dataset.act.split(':');if(k==='a')claimAch(v)}});
 $('#codeBtn').addEventListener('click',redeem);
 $('#qtyIn').addEventListener('input',e=>setQty(e.target.value,false));
 $('#qtyIn').addEventListener('change',e=>{if(!(+e.target.value>=1))e.target.value=S.ops.qty;else setQty(e.target.value,true)});
 $('#codeIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();redeem()}});
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){openDrawer(true,b.dataset.tab);$('#drawer').scrollTop=0}});
+$('#tab-stock').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;audioInit();if(b.dataset.mq)setMq(b.dataset.mq,true);else if(b.dataset.tip){if(S.ops.items.tip>0)useItem('tip');else buyItem('tip',1);goTip()}else if(b.dataset.goto)goTip()});
+$('#mqIn').addEventListener('input',e=>setMq(e.target.value,false));
+$('#mqIn').addEventListener('change',e=>{if(!(+e.target.value>=1))e.target.value=S.mkt.qty;else setMq(e.target.value,true)});
 $('#stocks').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b||b.disabled)return;audioInit();trade(b.closest('.stk').dataset.id,b.dataset.a)});
 $('#drawerX').addEventListener('click',()=>openDrawer(false));
 $('#reset').addEventListener('click',e=>{const b=e.currentTarget;
@@ -1388,7 +1432,7 @@ function start(d){
   requestAnimationFrame(t=>{lastT=t;frame(t);$('#loading').hidden=true});
   setTimeout(opsHello,1300);
   if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>S);
-  window.__sisile={get S(){return S},get cur(){return cur},get camera(){return camera},get debris(){return debris},get pile(){return pile},get machine(){return machine},get stackGrp(){return stackGrp},LAY,mButtons,mFaces,gen,get coins(){return coins},get work(){return work},startWork,revealAll,next,buy,settle,EVTS,ACH,ITEMS,CODES,claimAch,redeem,checkAch,giveTickets,buyItem,cleanTable,luckRoll,get PROPS(){return PROPS},get trash(){return trash},get trashHit(){return trashHit},setEvt(i){evtForce=i;opsTick();renderAll()},get MU(){return MU},quickOpen};
+  window.__sisile={get S(){return S},get cur(){return cur},get camera(){return camera},get debris(){return debris},get pile(){return pile},get machine(){return machine},get stackGrp(){return stackGrp},LAY,mButtons,mFaces,gen,get coins(){return coins},get work(){return work},startWork,revealAll,next,buy,settle,EVTS,ACH,ITEMS,CODES,claimAch,redeem,checkAch,giveTickets,buyItem,cleanTable,luckRoll,get PROPS(){return PROPS},get trash(){return trash},get trashHit(){return trashHit},setEvt(i){evtForce=i;opsTick();renderAll()},get MU(){return MU},quickOpen,mktTick,get tipStock(){return tipStock}};
 }
 const hot=new Promise(res=>{if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(res);else res(window.claude&&window.claude.hot&&window.claude.hot.data||{})});
 const txt=TYPES.map(t=>t.name+t.rule+t.foot).join('')+'撕撕樂最高中獎沒中往旁邊撕刮這裡號碼本機不找零籌碼餘額故障吐錢中No.0123456789$,必中雙倍卡能量飲料內線消息某股即將大漲千萬兩清桌子';
