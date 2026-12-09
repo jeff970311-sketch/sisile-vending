@@ -17,7 +17,8 @@
    LAYOUT full-screen scene; slim top bar (credits, BGM), bottom dock (ticket chips, buy, open); receipt in a side drawer */
 :root{color-scheme:dark;--brass:#c9a25a;--pink:#ff2f86;--pinkd:#9e0f4c;--paper:#fffcf2;--ink:#fbefe7;--mut:#d6bfb3;--dark:#241b19;--panel:rgba(28,29,34,.93)}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0;touch-action:manipulation}
+input,select,textarea{font-size:16px!important}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0;overflow:hidden;background:#1a0d0a}
 body{color:var(--ink);font:16px/1.5 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;-webkit-user-select:none;user-select:none}
